@@ -1,7 +1,8 @@
-import type { AboutProject, Diary, FriendItem, Post, RecordItem, SearchItem, SiteConfig } from '../types';
+import type { AboutProject, BlogPostMeta, Diary, FriendItem, Post, RecordItem, SearchItem, SiteConfig } from '../types';
 import siteConfigJson from './config/site.config.json';
 import projectsJson from './pages/projects.json';
 import friendsJson from './pages/friends.json';
+import blogPostsJson from './pages/blog-posts.json';
 import recordsJson from './records/records.json';
 import publicIndex from './generated/public-index.json';
 
@@ -60,6 +61,10 @@ export async function loadDiaryContent(slug: string): Promise<Diary | null> {
 export function getAllFriends(): FriendItem[] { return localStore?.getFriends() ?? friendsJson as FriendItem[]; }
 export function getProjects(): AboutProject[] { return projectsJson as AboutProject[]; }
 export function getAllRecords(): RecordItem[] { return localStore?.getRecords() ?? recordsJson as RecordItem[]; }
+export function getBlogPosts(limit?: number): BlogPostMeta[] {
+  const list = blogPostsJson as BlogPostMeta[];
+  return typeof limit === 'number' ? list.slice(0, limit) : list;
+}
 
 export function getAllTags(): { name: string; count: number }[] {
   const tags = new Map<string, number>();
@@ -72,9 +77,55 @@ export function getAllCategories(): { name: string; count: number }[] {
 }
 
 export function getSearchIndex(): SearchItem[] {
-  return getAllDiaries().filter((diary) => diary.indexable !== false).map((diary) => ({
-    id: `diary-${diary.slug}`, title: diary.title, summary: diary.summary,
-    category: '手记随笔', tags: diary.tags, slug: `/diaries/${diary.slug}`,
-    type: 'diary', date: diary.date,
+  const diaryItems: SearchItem[] = getAllDiaries()
+    .filter((diary) => diary.indexable !== false)
+    .map((diary) => ({
+      id: `diary-${diary.slug}`,
+      title: diary.title,
+      summary: diary.summary,
+      category: '手记',
+      tags: diary.tags,
+      slug: `/diaries/${diary.slug}`,
+      type: 'diary',
+      date: diary.date,
+    }));
+
+  const blogItems: SearchItem[] = getBlogPosts().map((post) => ({
+    id: `blog-${post.slug}`,
+    title: post.title,
+    summary: post.summary,
+    category: `博客 · ${post.category}`,
+    tags: post.tags,
+    slug: post.url,
+    type: 'blog',
+    date: post.date,
+    external: true,
   }));
+
+  const projectItems: SearchItem[] = getProjects().map((proj) => ({
+    id: `project-${proj.name}`,
+    title: proj.name,
+    summary: proj.desc,
+    category: '精选项目',
+    tags: [proj.language || '开源', proj.role === 'author' ? '原创' : '贡献'],
+    slug: proj.homepage || proj.url,
+    type: 'project',
+    date: proj.pushedAt || '',
+    external: true,
+  }));
+
+  const recordItems: SearchItem[] = getAllRecords().slice(0, 30).map((record) => ({
+    id: `record-${record.id}`,
+    title: record.content.replace(/[#*`_\n]/g, ' ').trim().slice(0, 46),
+    summary: record.content.replace(/[#*`_\n]/g, ' ').trim().slice(0, 100),
+    category: '说说动态',
+    tags: [record.mood, record.location].filter((item): item is string => Boolean(item)),
+    slug: '/says',
+    type: 'record',
+    date: typeof record.createTime === 'number'
+      ? new Date(record.createTime).toISOString().slice(0, 10)
+      : String(record.createTime || '').slice(0, 10),
+  }));
+
+  return [...blogItems, ...diaryItems, ...projectItems, ...recordItems];
 }

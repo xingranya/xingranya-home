@@ -62,7 +62,7 @@ export const App: React.FC = () => {
   // 构建和站内导航使用相同的页面信息。
   useEffect(() => {
     if (isAdminRoute) {
-      document.title = `COT Console · ${siteConfig.author.name}`;
+      document.title = `星苒鸭创作台 · ${siteConfig.author.name}`;
       return;
     }
     applyPageMeta(location);

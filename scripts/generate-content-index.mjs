@@ -5,6 +5,8 @@ import matter from 'gray-matter';
 const POSTS_DIR = path.resolve('src/content/posts');
 const DIARIES_DIR = path.resolve('src/content/diaries');
 const OUT_DIR = path.resolve('src/content/generated');
+const BLOG_POSTS_OUT = path.resolve('src/content/pages/blog-posts.json');
+const SIBLING_BLOG_POSTS_DIR = path.resolve(process.env.XINGRANYA_BLOG_ROOT || '../xingranya-blog', 'source/_posts');
 
 function generateHeadingId(text) {
   const cleanText = text.replace(/[*_`#]/g, '').trim();
@@ -154,8 +156,78 @@ function getSnapshotTime(items) {
   return new Date(latestContentTime).toISOString();
 }
 
+function syncBlogPostsSnapshot() {
+  if (!fs.existsSync(SIBLING_BLOG_POSTS_DIR)) {
+    if (!fs.existsSync(BLOG_POSTS_OUT)) {
+      fs.mkdirSync(path.dirname(BLOG_POSTS_OUT), { recursive: true });
+      fs.writeFileSync(BLOG_POSTS_OUT, '[]\n', 'utf-8');
+    }
+    return null;
+  }
+
+  const blogFiles = listMdFiles(SIBLING_BLOG_POSTS_DIR);
+  const items = blogFiles
+    .map(({ slug, file }) => {
+      const { data, content } = matter(fs.readFileSync(file, 'utf-8'));
+      if (data.draft === true || data.published === false) return null;
+      const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : slug;
+      const rawDate = data.date instanceof Date
+        ? data.date.toISOString()
+        : String(data.date || '').trim();
+      const dateOnly = rawDate.slice(0, 10);
+      const category = Array.isArray(data.categories)
+        ? String(data.categories[0] || '技术分享')
+        : typeof data.categories === 'string' && data.categories.trim()
+          ? data.categories.trim()
+          : '技术分享';
+      const tags = Array.isArray(data.tags)
+        ? data.tags.map((item) => String(item).trim()).filter(Boolean)
+        : typeof data.tags === 'string' && data.tags.trim()
+          ? [data.tags.trim()]
+          : [];
+      const plainSummary = typeof data.description === 'string' && data.description.trim()
+        ? data.description.trim()
+        : content
+            .replace(/```[\s\S]*?```/g, ' ')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/[#*`_[\]()>]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 110);
+      const routeSlug = typeof data.slug === 'string' && data.slug.trim() ? data.slug.trim() : slug;
+      const url = `https://blog.xran.uk/${encodeURIComponent(routeSlug)}/`;
+
+      return {
+        slug: routeSlug,
+        title,
+        date: dateOnly,
+        sortTime: Date.parse(rawDate) || Date.parse(`${dateOnly}T00:00:00Z`) || 0,
+        summary: plainSummary,
+        category,
+        tags: tags.slice(0, 5),
+        url,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.sortTime - a.sortTime)
+    .map((entry) => ({
+      slug: entry.slug,
+      title: entry.title,
+      date: entry.date,
+      summary: entry.summary,
+      category: entry.category,
+      tags: entry.tags,
+      url: entry.url,
+    }));
+
+  fs.mkdirSync(path.dirname(BLOG_POSTS_OUT), { recursive: true });
+  fs.writeFileSync(BLOG_POSTS_OUT, JSON.stringify(items, null, 2) + '\n', 'utf-8');
+  return items.length;
+}
+
 function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  const syncedBlogCount = syncBlogPostsSnapshot();
 
   const postFiles = listMdFiles(POSTS_DIR);
   const diaryFiles = listMdFiles(DIARIES_DIR);
@@ -231,7 +303,7 @@ function main() {
   );
 
   console.log(
-    `[content-index] Generated ${posts.length} posts + ${diaries.length} diaries metadata → src/content/generated/`
+    `[content-index] Generated ${posts.length} posts + ${diaries.length} diaries${syncedBlogCount !== null ? ` + ${syncedBlogCount} blog snapshots` : ''} metadata → src/content/generated/`
   );
 }
 

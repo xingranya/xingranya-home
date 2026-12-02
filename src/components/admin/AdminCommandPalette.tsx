@@ -14,6 +14,8 @@ import {
   ArrowRight,
   Sparkles,
   Trash2,
+  PenSquare,
+  Rocket,
   type LucideIcon,
 } from 'lucide-react';
 import { useAdminStore } from '../../hooks/useAdminStore';
@@ -33,6 +35,8 @@ interface AdminCommandPaletteProps {
   onClose: () => void;
   onNavigate: (view: AdminViewType) => void;
   onOpenEditor: (type: 'post' | 'diary', slug?: string) => void;
+  onWriteBlogPost: () => void;
+  onOpenPublish: () => void;
   onToggleTheme: () => void;
   onOpenTrash?: () => void;
 }
@@ -42,12 +46,14 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
   onClose,
   onNavigate,
   onOpenEditor,
+  onWriteBlogPost,
+  onOpenPublish,
   onToggleTheme,
   onOpenTrash,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const { posts, diaries, exportAllData } = useAdminStore();
+  const { diaries, exportAllData } = useAdminStore();
 
   useEffect(() => {
     if (isOpen) {
@@ -62,20 +68,36 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
 
     const staticCommands: CommandItem[] = [
       {
+        id: 'act-new-blog-post',
+        group: '快捷操作',
+        title: '写新博客文章（blog.xran.uk）',
+        subtitle: '打开博客分屏 Markdown 编辑器并支持一键发布上线',
+        icon: PenSquare,
+        action: () => { onWriteBlogPost(); onClose(); },
+      },
+      {
+        id: 'act-publish-online',
+        group: '快捷操作',
+        title: '发布上线（单站或双站推送）',
+        subtitle: '校验、构建并推送到 GitHub / EdgeOne',
+        icon: Rocket,
+        action: () => { onOpenPublish(); onClose(); },
+      },
+      {
         id: 'nav-overview',
         group: '页面导航',
-        title: '仪表盘总览 (Overview)',
-        subtitle: '查看数据指标与全站概况',
+        title: '创作总览 (Overview)',
+        subtitle: '查看双站文章与近况概况',
         icon: Sparkles,
         action: () => { onNavigate('overview'); onClose(); },
       },
       {
-        id: 'nav-posts',
+        id: 'nav-blog-posts',
         group: '页面导航',
-        title: '文章管理 (Posts)',
-        subtitle: '检索、筛选与管理公开文稿',
+        title: '博客文章管理 (Blog Posts)',
+        subtitle: '编辑、发表、管理 blog.xran.uk 的全部文章与草稿',
         icon: FileText,
-        action: () => { onNavigate('posts'); onClose(); },
+        action: () => { onNavigate('blogPosts'); onClose(); },
       },
       {
         id: 'nav-diaries',
@@ -126,17 +148,9 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
         action: () => { onNavigate('fileEditor'); onClose(); },
       },
       {
-        id: 'act-new-post',
-        group: '快捷操作',
-        title: '新建文章草稿',
-        subtitle: '打开双栏 Markdown 编辑器',
-        icon: Plus,
-        action: () => { onOpenEditor('post'); onClose(); },
-      },
-      {
         id: 'act-new-diary',
         group: '快捷操作',
-        title: '记录新手记',
+        title: '记录主页新手记',
         subtitle: '选择心境与天气写新手记',
         icon: Plus,
         action: () => { onOpenEditor('diary'); onClose(); },
@@ -188,15 +202,6 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
       },
     ];
 
-    const postItems: CommandItem[] = posts.map((p) => ({
-      id: `post-${p.slug}`,
-      group: '文稿搜索',
-      title: p.title,
-      subtitle: `${p.category} · ${p.tags.join(', ')} · ${p.date}`,
-      icon: FileText,
-      action: () => { onOpenEditor('post', p.slug); onClose(); },
-    }));
-
     const diaryItems: CommandItem[] = diaries.map((d) => ({
       id: `diary-${d.slug}`,
       group: '手记搜索',
@@ -206,7 +211,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
       action: () => { onOpenEditor('diary', d.slug); onClose(); },
     }));
 
-    const all = [...staticCommands, ...postItems, ...diaryItems];
+    const all = [...staticCommands, ...diaryItems];
 
     if (!q) return all.slice(0, 15);
 
@@ -218,7 +223,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
           item.group.toLowerCase().includes(q)
       )
       .slice(0, 20);
-  }, [query, posts, diaries, onNavigate, onOpenEditor, onToggleTheme, exportAllData, onClose, onOpenTrash]);
+  }, [query, diaries, onNavigate, onOpenEditor, onWriteBlogPost, onOpenPublish, onToggleTheme, exportAllData, onClose, onOpenTrash]);
 
   // 键盘快捷键监听
   useEffect(() => {
@@ -335,7 +340,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
             <span>↵ 确认选择</span>
             <span>ESC 关闭</span>
           </div>
-          <div>COT Command Palette</div>
+          <div>星苒鸭 · 快捷命令</div>
         </div>
       </div>
     </div>

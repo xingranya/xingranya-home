@@ -3,41 +3,31 @@ import { PageShell } from '../components/layout/PageShell';
 import { Container } from '../components/layout/Container';
 import { getProjects, siteConfig } from '../content';
 import type { AboutProject } from '../types';
-import {
-  User,
-  Sparkles,
-  Cpu,
-  MapPin,
-  Mail,
-  Award,
-  FolderGit2,
-  ArrowUpRight,
-  Star,
-} from 'lucide-react';
+import { MapPin, Mail, ArrowUpRight, Star } from 'lucide-react';
 import { SocialLinks } from '../components/ui/SocialLinks';
 import { TechIcon } from '../components/ui/TechIcon';
 
 function ProjectMeta({ project }: { project: AboutProject }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400">
       <span
         className={
           project.role === 'author'
-            ? 'text-sakura-700 dark:text-sakura-300'
-            : 'text-amber-700 dark:text-amber-300'
+            ? 'font-medium text-sakura-700 dark:text-sakura-300'
+            : 'font-medium text-amber-700 dark:text-amber-300'
         }
       >
-        {project.role === 'author' ? '我做的' : '参与贡献'}
+        {project.role === 'author' ? '原创' : '参与贡献'}
       </span>
       {project.language && (
         <>
-          <span className="text-slate-300 dark:text-slate-700">&bull;</span>
+          <span className="opacity-40">&bull;</span>
           <span>{project.language}</span>
         </>
       )}
       {(project.stars || 0) > 0 && (
         <>
-          <span className="text-slate-300 dark:text-slate-700">&bull;</span>
+          <span className="opacity-40">&bull;</span>
           <span className="inline-flex items-center gap-0.5">
             <Star className="w-3 h-3" />
             {project.stars}
@@ -46,7 +36,7 @@ function ProjectMeta({ project }: { project: AboutProject }) {
       )}
       {project.pushedAt && (
         <>
-          <span className="text-slate-300 dark:text-slate-700">&bull;</span>
+          <span className="opacity-40">&bull;</span>
           <span>{project.pushedAt}</span>
         </>
       )}
@@ -63,55 +53,60 @@ export const About: React.FC = () => {
     <PageShell>
       <Container size="wide">
         <article className="paper-sheet-realistic p-6 sm:p-10 md:p-12 font-sans space-y-12 my-4 sm:my-8 text-slate-800 dark:text-slate-200">
-          <header className="pb-8 border-b border-slate-200/70 dark:border-slate-800/70">
+          {/* 顶部身份区：直接以 H1 开篇，去掉多余英文眉标 */}
+          <header className="pb-8 border-b border-[var(--border-paper)]">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8 text-center md:text-left">
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-sakura-200 to-sakura-300/40 dark:from-slate-800 dark:to-sakura-900/60 shadow-md shrink-0">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-sakura-200 to-sakura-300/40 dark:from-sakura-400/50 dark:to-sakura-700/40 shadow-sm shrink-0">
                 <img
-                  src={author.avatar || '/avatar.jpg'}
+                  src={author.avatar || '/avatar.webp'}
                   alt={author.name}
-                  className="w-full h-full rounded-full object-cover shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)]"
+                  className="w-full h-full rounded-full object-cover shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
                 />
               </div>
 
-              <div className="flex-1 space-y-2.5">
-                <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-800 text-[11px] font-mono tracking-wider text-slate-600 dark:text-slate-400">
-                  <User className="w-3 h-3 text-sakura-600 dark:text-sakura-400" />
-                  <span>{about?.identityTitle || 'ABOUT • 关于作者'}</span>
-                </div>
-
-                <h1 className="font-serif text-2xl sm:text-4xl font-bold text-slate-950 dark:text-slate-50 tracking-tight">
+              <div className="flex-1 space-y-3">
+                <h1 className="font-serif text-2xl sm:text-4xl font-bold text-slate-950 dark:text-slate-50 tracking-[-0.02em]">
                   {author.name}
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed font-serif max-w-2xl text-pretty">
+                <p className="text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed font-serif max-w-[65ch] text-pretty">
                   {author.description}
                 </p>
+
                 {about?.bio && (
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-loose font-sans max-w-2xl text-pretty">
+                  <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-loose font-sans max-w-[65ch] text-pretty">
                     {about.bio.split(/(Java|Rust|Vue3|Node\.js|React)/g).map((part, index) =>
-                      /^(Java|Rust|Vue3|Node\.js|React)$/.test(part)
-                        ? <span key={index} className="font-mono text-[0.92em] font-medium text-sakura-700 dark:text-sakura-300">{part}</span>
-                        : part
+                      /^(Java|Rust|Vue3|Node\.js|React)$/.test(part) ? (
+                        <span
+                          key={index}
+                          className="font-medium text-sakura-700 dark:text-[var(--sakura-accent)]"
+                        >
+                          {part}
+                        </span>
+                      ) : (
+                        part
+                      ),
                     )}
                   </p>
                 )}
+
                 {about?.quote && (
                   <p className="text-base text-slate-500 dark:text-slate-400 font-quote">
                     「{about.quote}」
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1 text-xs font-mono text-slate-400 dark:text-slate-500">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1 text-[13px] font-sans text-slate-500 dark:text-slate-400">
                   {author.location && (
-                    <span className="flex items-center space-x-1">
-                      <MapPin className="w-3.5 h-3.5 text-sakura-500" />
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-sakura-600 dark:text-sakura-300" />
                       <span>{author.location}</span>
                     </span>
                   )}
                   {author.statusBadge && (
                     <>
-                      {author.location && <span>&bull;</span>}
-                      <span className="text-slate-600 dark:text-slate-400">{author.statusBadge}</span>
+                      {author.location && <span className="opacity-40">&bull;</span>}
+                      <span>{author.statusBadge}</span>
                     </>
                   )}
                 </div>
@@ -119,67 +114,65 @@ export const About: React.FC = () => {
             </div>
 
             {author.socials && author.socials.length > 0 && (
-              <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/60 flex flex-wrap items-center justify-center md:justify-start gap-2.5 relative z-20">
+              <div className="mt-6 pt-5 border-t border-slate-200/50 dark:border-white/[0.06] flex flex-wrap items-center justify-center md:justify-start gap-2.5 relative z-20">
                 <SocialLinks items={author.socials} variant="chip" />
               </div>
             )}
           </header>
 
+          {/* 技术栈：扁平纸面分区，去掉套娃双层边框 */}
           {about?.techCategories && about.techCategories.length > 0 && (
-            <section className="space-y-6">
-              <div className="flex items-baseline justify-between border-b border-slate-200/60 dark:border-slate-800/60 pb-2.5">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center space-x-1.5 text-[11px] font-mono text-sakura-600 dark:text-sakura-400">
-                    <Cpu className="w-3 h-3" />
-                    <span>TECH STACK</span>
-                  </div>
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                    {about.techStackTitle || '技术栈'}
-                  </h2>
-                </div>
-                <span className="font-mono text-xs text-slate-400">
-                  {about.techCategories.reduce((acc, cur) => acc + cur.items.length, 0)} 项
+            <section className="space-y-5">
+              <div className="flex items-baseline justify-between border-b border-[var(--border-paper)] pb-2.5">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-[-0.015em]">
+                  {about.techStackTitle || '技术栈'}
+                </h2>
+                <span className="text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400">
+                  共 {about.techCategories.reduce((acc, cur) => acc + cur.items.length, 0)} 项
                 </span>
               </div>
 
               {about.techStackDesc && (
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-sans leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed max-w-[65ch]">
                   {about.techStackDesc}
                 </p>
               )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {about.techCategories.map((catGroup) => (
                   <div
                     key={catGroup.category}
-                    className="p-4 sm:p-5 rounded-md border border-slate-200/70 dark:border-slate-800/70 bg-white/70 dark:bg-slate-900/50 space-y-3 shadow-2xs"
+                    className="p-5 rounded border border-[var(--border-paper)] bg-[var(--card-paper)] space-y-3.5"
                   >
-                    <div className="flex items-center space-x-2 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 pb-2 border-b border-slate-100 dark:border-slate-800/60">
-                      <span className="w-2 h-2 rounded-full bg-sakura-500 inline-block" />
-                      <span>{catGroup.category}</span>
-                      <span className="text-slate-400 font-normal">({catGroup.items.length})</span>
+                    <div className="flex items-baseline justify-between pb-2 border-b border-slate-200/50 dark:border-white/[0.07]">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {catGroup.category}
+                      </h3>
+                      <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500">
+                        {catGroup.items.length}
+                      </span>
                     </div>
 
-                    <div className="grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {catGroup.items.map((item) => (
                         <div
                           key={item.name}
-                          className="flex min-h-[4.25rem] flex-col justify-center gap-1 rounded-sm border border-slate-200/50 bg-slate-50/60 p-2.5 dark:border-slate-800/60 dark:bg-slate-850/50"
+                          className="flex flex-col justify-center gap-0.5 rounded bg-sakura-50/45 dark:bg-white/[0.03] px-3 py-2.5"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center">
                               <TechIcon
                                 name={item.icon || item.name}
                                 className="h-4 w-4"
                                 aria-hidden="true"
                               />
                             </span>
-                            <span className="min-w-0 truncate font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="min-w-0 truncate text-[13px] font-medium text-slate-800 dark:text-slate-100">
                               {item.name}
                             </span>
                           </div>
                           {item.desc && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-sans line-clamp-1 leading-normal">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans line-clamp-1 leading-normal pl-6">
                               {item.desc}
                             </p>
                           )}
@@ -192,22 +185,22 @@ export const About: React.FC = () => {
             </section>
           )}
 
+          {/* 荣誉与奖项 */}
           {about?.awards && about.awards.length > 0 && (
             <section className="space-y-4">
-              <div className="border-b border-slate-200/60 dark:border-slate-800/60 pb-2.5 space-y-1">
-                <div className="inline-flex items-center space-x-1.5 text-[11px] font-mono text-sakura-600 dark:text-sakura-400">
-                  <Award className="w-3 h-3" />
-                  <span>AWARDS</span>
-                </div>
-                <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+              <div className="flex items-baseline justify-between border-b border-[var(--border-paper)] pb-2.5">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-[-0.015em]">
                   {about.awardsTitle || '荣誉与奖项'}
                 </h2>
+                <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                  {about.awards.length} 项
+                </span>
               </div>
-              <ul className="space-y-2 list-disc pl-5 marker:text-slate-400 dark:marker:text-slate-500">
+              <ul className="space-y-2.5 list-disc pl-5 marker:text-sakura-400 dark:marker:text-sakura-400/70">
                 {about.awards.map((award) => (
                   <li
                     key={award}
-                    className="text-sm text-slate-700 dark:text-slate-300 font-sans leading-relaxed"
+                    className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 font-sans leading-relaxed"
                   >
                     {award}
                   </li>
@@ -216,49 +209,44 @@ export const About: React.FC = () => {
             </section>
           )}
 
+          {/* 项目与贡献 */}
           {projects.length > 0 && (
-            <section className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-slate-200/60 dark:border-slate-800/60 pb-2.5">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center space-x-1.5 text-[11px] font-mono text-sakura-600 dark:text-sakura-400">
-                    <FolderGit2 className="w-3 h-3" />
-                    <span>PROJECTS</span>
-                  </div>
-                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                    {about?.projectsTitle || '项目与贡献'}
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    这里放 10 个常看的项目。其余仓库见 GitHub。
-                  </p>
-                </div>
+            <section className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-[var(--border-paper)] pb-2.5">
+                <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-[-0.015em]">
+                  {about?.projectsTitle || '项目与贡献'}
+                </h2>
                 <a
                   href={author.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-mono text-sakura-700 dark:text-sakura-300 hover:underline underline-offset-2"
+                  className="group inline-flex items-center gap-1 text-[13px] font-sans text-sakura-700 dark:text-[var(--sakura-accent)] hover:underline underline-offset-4"
                 >
-                  GitHub 主页
+                  <span>更多仓库见 GitHub</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {projects.map((project) => (
                   <a
                     key={project.url}
                     href={project.homepage || project.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group p-4 rounded-md border border-slate-200/70 dark:border-slate-800/70 bg-white/70 dark:bg-slate-900/50 hover:border-sakura-300/80 dark:hover:border-sakura-800 transition-colors space-y-2"
+                    className="paper-card group flex flex-col justify-between gap-2.5 p-4 rounded border border-[var(--border-paper)] bg-[var(--card-paper)] hover:-translate-y-[1.5px] hover:border-sakura-300/85 dark:hover:border-sakura-400/45 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-mono text-sm font-semibold text-slate-800 dark:text-slate-200 break-all">
-                        {project.name}
-                      </span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-sakura-600 dark:group-hover:text-sakura-400 shrink-0 mt-0.5" />
+                    <div className="space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-serif text-[15px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-sakura-700 dark:group-hover:text-[var(--sakura-accent)] transition-colors duration-200 break-all">
+                          {project.name}
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-sakura-600 dark:group-hover:text-sakura-300 shrink-0 mt-0.5 transition-[transform,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                      <p className="text-[13.5px] text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
+                        {project.desc}
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-sans leading-relaxed">
-                      {project.desc}
-                    </p>
                     <ProjectMeta project={project} />
                   </a>
                 ))}
@@ -266,33 +254,31 @@ export const About: React.FC = () => {
             </section>
           )}
 
-          <section className="p-5 sm:p-6 rounded-md border border-slate-200/70 dark:border-slate-800/70 bg-gradient-to-b from-white/90 via-slate-50/70 to-slate-100/40 dark:from-[#141E2D]/90 dark:via-[#111926]/85 dark:to-[#0D1420]/80 space-y-3.5 shadow-2xs">
-            <div className="flex items-center space-x-2">
-              <Sparkles className="w-4 h-4 text-sakura-600 dark:text-sakura-400" />
-              <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-                {about?.designTitle || '关于本站'}
-              </h3>
-            </div>
+          {/* 关于本站：统一为温润粉笺纸色，移除冷蓝渐变 */}
+          <section className="p-5 sm:p-6 rounded border border-[var(--border-paper)] bg-[var(--card-paper)] space-y-3">
+            <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-[-0.01em]">
+              {about?.designTitle || '关于本站'}
+            </h3>
 
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed max-w-[65ch]">
               {about?.designPhilosophy ||
                 '主站用来放下手记、动态和朋友。技术长文放在 blog.xran.uk，两边分开，互不打扰。'}
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400 dark:text-slate-500 border-t border-slate-200/50 dark:border-slate-800/50">
+            <div className="pt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-sans text-slate-500 dark:text-slate-400 border-t border-slate-200/50 dark:border-white/[0.06]">
               <span>技术驱动：Rsbuild · React 19 · Tailwind CSS</span>
-              <span>&bull;</span>
-              <span>字体体系：MiSans · Newsreader · JetBrains Mono</span>
+              <span className="opacity-40">&bull;</span>
+              <span>字体体系：MiSans · Noto Serif SC · JetBrains Mono</span>
             </div>
           </section>
 
-          <div className="text-center pt-4 border-t border-slate-200/60 dark:border-slate-800/60">
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
-              如果你也喜欢折腾技术、做有趣项目，欢迎来交流。
+          <div className="text-center pt-5 border-t border-[var(--border-paper)]">
+            <p className="text-sm text-slate-600 dark:text-slate-300 font-sans">
+              如果你也喜欢折腾技术、做有趣项目，欢迎来信交流。
             </p>
             <a
               href={`mailto:${author.email}`}
-              className="mt-2 inline-flex items-center space-x-1.5 px-4 py-2 rounded-md bg-sakura-50 dark:bg-sakura-950/60 text-sakura-700 dark:text-sakura-300 border border-sakura-300/80 dark:border-sakura-800 text-xs font-mono font-medium hover:bg-sakura-100/70 transition-colors shadow-2xs"
+              className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded bg-sakura-50 dark:bg-[var(--sakura-wash)] text-sakura-700 dark:text-sakura-200 border border-sakura-300/80 dark:border-sakura-400/35 text-[13px] font-sans font-medium hover:bg-sakura-100/75 dark:hover:bg-sakura-400/20 transition-colors duration-200"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{author.email}</span>

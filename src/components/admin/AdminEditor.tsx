@@ -34,6 +34,7 @@ import {
   ListTree,
   AlertCircle,
   ShieldAlert,
+  Rocket,
 } from 'lucide-react';
 import { MarkdownRenderer } from '../markdown/MarkdownRenderer';
 import { useAdminStore } from '../../hooks/useAdminStore';
@@ -45,6 +46,7 @@ interface AdminEditorProps {
   type: 'post' | 'diary';
   slug?: string;
   onBack: () => void;
+  onPublishHome?: (commitMessage: string) => void;
 }
 
 interface TocItem {
@@ -57,6 +59,7 @@ export const AdminEditor: React.FC<AdminEditorProps> = ({
   type,
   slug,
   onBack,
+  onPublishHome,
 }) => {
   const {
     categories,
@@ -589,11 +592,28 @@ export const AdminEditor: React.FC<AdminEditorProps> = ({
 
           <button
             onClick={handleSave}
-            className="admin-btn admin-btn-primary admin-btn-sm"
+            className="admin-btn admin-btn-secondary admin-btn-sm"
           >
             <Save className="w-3.5 h-3.5" />
             <span>保存 (Ctrl+S)</span>
           </button>
+
+          {onPublishHome && (
+            <button
+              type="button"
+              onClick={async () => {
+                await handleSave();
+                if (title.trim()) {
+                  onPublishHome(`content(${type === 'diary' ? 'diary' : 'post'}): 更新《${title.trim()}》`);
+                }
+              }}
+              className="admin-btn admin-btn-primary admin-btn-sm"
+              title="保存本地源文件并推送主页上线"
+            >
+              <Rocket className="w-3.5 h-3.5" />
+              <span>保存并发布主页</span>
+            </button>
+          )}
         </div>
       </div>
 

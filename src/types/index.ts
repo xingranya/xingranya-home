@@ -248,6 +248,16 @@ export type RecordContentBlock =
   | { type: 'music'; title: string; artist?: string; cover?: string; url: string }
   | { type: 'douban-book' | 'douban-movie'; title: string; cover?: string; description?: string; url?: string };
 
+export interface BlogPostMeta {
+  slug: string;
+  title: string;
+  date: string;
+  summary: string;
+  category: string;
+  tags: string[];
+  url: string;
+}
+
 export interface SearchItem {
   id: string;
   title: string;
@@ -255,8 +265,9 @@ export interface SearchItem {
   category: string;
   tags: string[];
   slug: string;
-  type: 'post' | 'diary';
+  type: 'blog' | 'diary' | 'project' | 'anime' | 'record' | 'post';
   date: string;
+  external?: boolean;
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';

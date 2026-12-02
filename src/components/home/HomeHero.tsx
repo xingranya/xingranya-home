@@ -32,12 +32,21 @@ export const HomeHero: React.FC = () => {
     siteConfig.footer?.sinceDate ||
     (siteConfig.footer?.sinceYear ? `${siteConfig.footer.sinceYear}-01-01` : '2024-01-01');
 
-  const runningDays = React.useMemo(() => {
-    const start = new Date(sinceDateStr).getTime();
-    const now = getSnapshotTime();
-    const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-    return diff > 0 ? diff : 1;
-  }, [sinceDateStr]);
+  const computeRunningDays = React.useCallback(
+    (nowTs: number) => {
+      const start = new Date(sinceDateStr).getTime();
+      const diff = Math.floor((nowTs - start) / (1000 * 60 * 60 * 24));
+      return diff > 0 ? diff : 1;
+    },
+    [sinceDateStr],
+  );
+
+  // SSR 首帧使用快照时间保证水合一致，客户端挂载后自动刷新为实时运行天数
+  const [runningDays, setRunningDays] = React.useState(() => computeRunningDays(getSnapshotTime()));
+
+  React.useEffect(() => {
+    setRunningDays(computeRunningDays(Date.now()));
+  }, [computeRunningDays]);
 
   const hero = siteConfig.home?.hero;
   const greeting = hero?.greeting || "Hi, I'm";
@@ -90,7 +99,7 @@ export const HomeHero: React.FC = () => {
             <span
               className={`block w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full ${statusColorClass} border-2 border-white dark:border-slate-900 shadow-sm`}
             />
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded text-xs font-sans whitespace-nowrap bg-slate-900/90 text-white dark:bg-slate-100/95 dark:text-slate-900 shadow-md pointer-events-none opacity-0 invisible group-hover/status:opacity-100 group-hover/status:visible transition-all z-20">
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded text-xs font-sans whitespace-nowrap bg-slate-900/90 text-white dark:bg-slate-100/95 dark:text-slate-900 shadow-md pointer-events-none opacity-0 invisible group-hover/status:opacity-100 group-hover/status:visible transition-[opacity,visibility] duration-200 z-20">
               状态: {onlineStatus}
               <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900/90 dark:border-t-slate-100/95" />
             </div>
@@ -137,9 +146,9 @@ export const HomeHero: React.FC = () => {
           </div>
         )}
         {showMetrics && (
-          <div className="home-hero-soft-reveal home-hero-metrics mt-1.5 sm:mt-2 flex items-center justify-center gap-3 text-xs font-mono text-slate-600 dark:text-slate-300">
+          <div className="home-hero-soft-reveal home-hero-metrics mt-2 flex items-center justify-center gap-3 text-[13px] font-sans tabular-nums text-slate-600 dark:text-slate-300">
             <span>{totalDiaries} 篇手记</span>
-            <span aria-hidden="true">&bull;</span>
+            <span aria-hidden="true" className="opacity-45">&bull;</span>
             <span>运行 {runningDays} 天</span>
           </div>
         )}

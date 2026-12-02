@@ -92,9 +92,9 @@ export const Header: React.FC = () => {
   const enableMegaMenu = headerConfig?.enableMegaMenu ?? true;
   const enableSearch = headerConfig?.enableSearch ?? true;
 
-  // 过滤出启用的导航项
+  // 过滤出启用的导航项（完全尊重 site.config.json 配置，不硬编码隐藏任何栏目）
   const navLinks = (headerConfig?.navLinks || DEFAULT_NAV_LINKS).filter(
-    (link) => link.enabled !== false && link.href !== '/archives',
+    (link) => link.enabled !== false,
   );
 
   // 全局快捷键 ⌘K / Ctrl+K 唤起搜索
@@ -297,7 +297,7 @@ export const Header: React.FC = () => {
                   );
                 })}
               </nav>
-            {enableSearch && <button type="button" className="site-search-trigger ml-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-slate-600 hover:bg-slate-100/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sakura-400 dark:text-slate-300 dark:hover:bg-sakura-400/10 sm:h-11 sm:w-11" aria-label="搜索手记" title="搜索手记（Ctrl / ⌘ K）" onClick={() => { setHoveredNav(null); setSearchOpen(true); }}><Search className="h-4 w-4" aria-hidden="true" /></button>}
+            {enableSearch && <button type="button" className="site-search-trigger ml-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-slate-600 hover:bg-slate-100/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sakura-400 dark:text-slate-300 dark:hover:bg-sakura-400/10 sm:h-11 sm:w-11" aria-label="站内搜索" title="全站搜索（Ctrl / ⌘ K）" onClick={() => { setHoveredNav(null); setSearchOpen(true); }}><Search className="h-4 w-4" aria-hidden="true" /></button>}
 
             {/* 导航悬浮预览卡片 MegaMenu Popover */}
             {enableMegaMenu && (

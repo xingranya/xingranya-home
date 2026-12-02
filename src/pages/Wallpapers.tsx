@@ -93,6 +93,14 @@ function Poster({ item, preview = false }: { item: Anime; preview?: boolean }) {
 export const Wallpapers: React.FC = () => {
   const [query, setQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get('q')?.trim();
+    if (initial) {
+      setQuery(initial);
+      setSearchQuery(initial);
+    }
+  }, []);
   const composingRef = useRef(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState<Filter>('全部');

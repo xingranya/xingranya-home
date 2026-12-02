@@ -77,7 +77,7 @@ export const Footer: React.FC = () => {
                 href="https://rsbuild.dev"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-6 items-center gap-1 rounded-md bg-slate-100/70 px-1.5 text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-700/70 dark:hover:text-slate-100"
+                className="inline-flex h-6 items-center gap-1 rounded border border-transparent bg-slate-100/75 px-1.5 text-slate-600 transition-colors hover:border-[var(--border-paper)] hover:text-slate-900 dark:bg-[var(--card-paper)] dark:border-[var(--border-paper)] dark:text-slate-300 dark:hover:text-slate-100"
               >
                 <TechIcon name="Rsbuild" className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Rsbuild</span>
@@ -87,7 +87,7 @@ export const Footer: React.FC = () => {
                 href="https://react.dev"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-6 items-center gap-1 rounded-md bg-slate-100/70 px-1.5 text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-700/70 dark:hover:text-slate-100"
+                className="inline-flex h-6 items-center gap-1 rounded border border-transparent bg-slate-100/75 px-1.5 text-slate-600 transition-colors hover:border-[var(--border-paper)] hover:text-slate-900 dark:bg-[var(--card-paper)] dark:border-[var(--border-paper)] dark:text-slate-300 dark:hover:text-slate-100"
               >
                 <TechIcon name="React" className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>React 19</span>
@@ -99,7 +99,7 @@ export const Footer: React.FC = () => {
           <div className="grid w-full grid-cols-3 gap-x-4 pt-0.5 sm:gap-x-8 md:w-auto md:min-w-[22rem] md:gap-x-12">
             {navColumns.map((col, idx) => (
               <div key={col.title || idx} className="min-w-0 space-y-1">
-                <div className="font-mono text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <div className="font-sans text-xs font-medium text-slate-500 dark:text-slate-400">
                   {col.title}
                 </div>
                 <ul className="text-xs">
@@ -204,7 +204,7 @@ export const Footer: React.FC = () => {
               title="IPv6 已启用"
               className="group inline-flex min-h-9 items-center"
             >
-              <span className="inline-flex h-6 items-center gap-1.5 rounded-md border border-slate-200/80 bg-white/55 px-2 text-[10.5px] font-medium text-slate-600 transition-colors group-hover:border-sakura-300 group-hover:text-sakura-700 dark:border-slate-700/80 dark:bg-slate-900/55 dark:text-slate-300 dark:group-hover:border-sakura-800 dark:group-hover:text-sakura-300">
+              <span className="inline-flex h-6 items-center gap-1.5 rounded border border-slate-200/80 bg-white/60 px-2 text-[11px] font-medium text-slate-600 transition-colors group-hover:border-sakura-300 group-hover:text-sakura-700 dark:border-[var(--border-paper)] dark:bg-[var(--card-paper)] dark:text-slate-300 dark:group-hover:border-sakura-400/50 dark:group-hover:text-sakura-300">
                 <Network className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>IPv6</span>
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,0.12)]" aria-hidden="true" />

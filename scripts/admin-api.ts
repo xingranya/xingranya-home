@@ -284,65 +284,93 @@ function command(commandName: string, args: string[], cwd: string, timeoutMs = 1
   });
 }
 
-async function publish(message: string, checkOnly = false) {
+type PublishScope = 'both' | 'blog' | 'home';
+
+function normalizePublishScope(value: unknown): PublishScope {
+  if (value === 'blog' || value === 'home' || value === 'both') return value;
+  return 'both';
+}
+
+async function publish(message: string, checkOnly = false, scopeInput: unknown = 'both') {
+  const scope = normalizePublishScope(scopeInput);
+  const includeHome = scope === 'both' || scope === 'home';
+  const includeBlog = scope === 'both' || scope === 'blog';
   const steps: Array<{ name: string; result?: { success: boolean; code: number | null; output: string } }> = [];
   const homeGit = gitStatus(HOME_ROOT);
   const blogGit = gitStatus(BLOG_ROOT);
-  if (!checkOnly && (homeGit.branch !== 'main' || blogGit.branch !== 'main')) {
-    return { success: false, partial: false, steps, error: '两个仓库都必须位于 main 分支。', homeGit, blogGit };
+  const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+
+  if (!checkOnly) {
+    if (includeHome && homeGit.branch !== 'main') {
+      return { success: false, partial: false, scope, steps, error: '主页仓库必须位于 main 分支。', homeGit, blogGit };
+    }
+    if (includeBlog && blogGit.branch !== 'main') {
+      return { success: false, partial: false, scope, steps, error: '博客仓库必须位于 main 分支。', homeGit, blogGit };
+    }
   }
-  const unexpectedHome = unexpectedChanges(HOME_ROOT, ['src/content', 'public']);
-  const unexpectedBlog = unexpectedChanges(BLOG_ROOT, ['source']);
+
+  const unexpectedHome = includeHome ? unexpectedChanges(HOME_ROOT, ['src/content', 'public']) : [];
+  const unexpectedBlog = includeBlog ? unexpectedChanges(BLOG_ROOT, ['source']) : [];
   if (!checkOnly && (unexpectedHome.length || unexpectedBlog.length)) {
     return {
       success: false,
       partial: false,
+      scope,
       steps,
-      error: '检测到管理范围外的本地变更，已停止发布。',
+      error: `检测到管理范围外的本地变更（${[...unexpectedHome, ...unexpectedBlog].slice(0, 3).join('、')}），已停止发布。`,
       unexpectedHome,
       unexpectedBlog,
     };
   }
 
-  if (!checkOnly && [HOME_ROOT, BLOG_ROOT].some((root) => spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: root }).status !== 0)) {
-    return { success: false, partial: false, steps, error: '存在已暂存变更，请先处理暂存区再发布。' };
+  const scopedRoots = [...(includeHome ? [HOME_ROOT] : []), ...(includeBlog ? [BLOG_ROOT] : [])];
+  if (!checkOnly && scopedRoots.some((root) => spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: root }).status !== 0)) {
+    return { success: false, partial: false, scope, steps, error: '存在已暂存变更，请先处理暂存区再发布。' };
   }
 
-  const homeBuild = await command('pnpm', ['build'], HOME_ROOT);
-  steps.push({ name: '主页构建', result: homeBuild });
-  if (!homeBuild.success) return { success: false, partial: false, steps, error: '主页构建失败。' };
+  if (includeHome) {
+    const homeBuild = await command(npmCommand, ['run', 'build'], HOME_ROOT);
+    steps.push({ name: '主页构建', result: homeBuild });
+    if (!homeBuild.success) return { success: false, partial: false, scope, steps, error: '主页构建失败。' };
+  }
 
-  const blogCheck = await command('npm', ['run', 'post:check'], BLOG_ROOT);
-  steps.push({ name: '博客内容检查', result: blogCheck });
-  if (!blogCheck.success) return { success: false, partial: false, steps, error: '博客内容检查失败。' };
+  if (includeBlog) {
+    const blogCheck = await command(npmCommand, ['run', 'post:check'], BLOG_ROOT);
+    steps.push({ name: '博客内容检查', result: blogCheck });
+    if (!blogCheck.success) return { success: false, partial: false, scope, steps, error: '博客内容检查失败。' };
 
-  const blogBuild = await command('npm', ['run', 'build'], BLOG_ROOT);
-  steps.push({ name: '博客构建', result: blogBuild });
-  if (!blogBuild.success) return { success: false, partial: false, steps, error: '博客构建失败。' };
+    const blogBuild = await command(npmCommand, ['run', 'build'], BLOG_ROOT);
+    steps.push({ name: '博客构建', result: blogBuild });
+    if (!blogBuild.success) return { success: false, partial: false, scope, steps, error: '博客构建失败。' };
+  }
 
-  if (checkOnly) return { success: true, partial: false, mode: 'check', steps };
+  if (checkOnly) return { success: true, partial: false, mode: 'check', scope, steps };
 
-  for (const target of [
-    { name: '主页', root: HOME_ROOT, paths: ['src/content', 'public'] },
-    { name: '博客', root: BLOG_ROOT, paths: ['source'] },
-  ]) {
+  const targets = [
+    ...(includeHome ? [{ name: '主页', root: HOME_ROOT, paths: ['src/content', 'public'] }] : []),
+    ...(includeBlog ? [{ name: '博客', root: BLOG_ROOT, paths: ['source'] }] : []),
+  ];
+
+  let pushedAny = false;
+  for (const target of targets) {
     const add = await command('git', ['add', '--', ...target.paths], target.root);
     steps.push({ name: `${target.name}暂存`, result: add });
-    if (!add.success) return { success: false, partial: target.name === '博客', steps, error: `${target.name}暂存失败。` };
+    if (!add.success) return { success: false, partial: pushedAny, scope, steps, error: `${target.name}暂存失败。` };
     const staged = spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: target.root });
     if (staged.status === 0) {
       steps.push({ name: `${target.name}提交`, result: { success: true, code: 0, output: '没有需要提交的内容。' } });
     } else {
-      const commit = await command('git', ['commit', '-m', message || `chore(content): 更新站点内容\n\n保存后台确认的源文件，触发站点构建。`], target.root);
+      const commit = await command('git', ['commit', '-m', message || `chore(content): 更新${target.name}内容\n\n保存后台确认的源文件，触发站点构建。`], target.root);
       steps.push({ name: `${target.name}提交`, result: commit });
-      if (!commit.success) return { success: false, partial: target.name === '博客', steps, error: `${target.name}提交失败。` };
+      if (!commit.success) return { success: false, partial: pushedAny, scope, steps, error: `${target.name}提交失败。` };
     }
     const push = await command('git', ['push', 'origin', 'main'], target.root);
     steps.push({ name: `${target.name}推送`, result: push });
-    if (!push.success) return { success: false, partial: target.name === '博客' || target.name === '主页', steps, error: `${target.name}推送失败。` };
+    if (!push.success) return { success: false, partial: true, scope, steps, error: `${target.name}推送失败。` };
+    pushedAny = true;
   }
 
-  return { success: true, partial: false, mode: 'publish', steps, homeGit: gitStatus(HOME_ROOT), blogGit: gitStatus(BLOG_ROOT) };
+  return { success: true, partial: false, mode: 'publish', scope, steps, homeGit: gitStatus(HOME_ROOT), blogGit: gitStatus(BLOG_ROOT) };
 }
 
 async function previewStatus(url: string) {
@@ -436,7 +464,10 @@ export function createAdminApiMiddleware() {
         if (building) return sendJson(res, 409, { success: false, error: '正在校验或发布。' });
         building = true;
         try {
-          return sendJson(res, 200, { success: true, data: await publish(String(body.message || ''), requestUrl.pathname.endsWith('/check')) });
+          return sendJson(res, 200, {
+            success: true,
+            data: await publish(String(body.message || ''), requestUrl.pathname.endsWith('/check'), body.scope),
+          });
         } finally { building = false; }
       }
       if (req.method === 'POST' && requestUrl.pathname === '/admin/api/media/usage') {
