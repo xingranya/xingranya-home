@@ -87,7 +87,7 @@ export const MermaidBlock: React.FC<MermaidBlockProps> = ({ chart }) => {
           suppressErrorRendering: true,
           theme: isDark ? 'dark' : 'neutral',
           securityLevel: 'loose',
-          fontFamily: 'MiSans, "MiSans Normal", "MiSans-Normal", "MiSans VF", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif',
           themeVariables: isDark
             ? {
                 primaryColor: '#1E293B',

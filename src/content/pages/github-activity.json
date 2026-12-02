@@ -1,0 +1,76 @@
+{
+  "username": "xingranya",
+  "updatedAt": "2026-12-02",
+  "summary": {
+    "totalContributions": 4060,
+    "commits": 1092,
+    "pullRequests": 24,
+    "issues": 39
+  },
+  "recentPullRequests": [
+    {
+      "repo": "liguobao/ds-harness-remote",
+      "number": 383,
+      "title": "fix(plugin): 修复更新后的存储归属误判与密码登录回退",
+      "status": "merged",
+      "date": "2026-11-10",
+      "url": "https://github.com/liguobao/ds-harness-remote/pull/383"
+    },
+    {
+      "repo": "SAOS-3624/dsh-see-now",
+      "number": 42,
+      "title": "feat(playback): 实现本地视频暂停继续跳转与清晰度切换",
+      "status": "merged",
+      "date": "2026-11-07",
+      "url": "https://github.com/SAOS-3624/dsh-see-now/pull/42"
+    },
+    {
+      "repo": "SAOS-3624/dsh-see-now",
+      "number": 23,
+      "title": "feat(window): 增加显式窗口状态并保留心跳判据",
+      "status": "merged",
+      "date": "2026-11-05",
+      "url": "https://github.com/SAOS-3624/dsh-see-now/pull/23"
+    },
+    {
+      "repo": "SAOS-3624/dsh-see-now",
+      "number": 7,
+      "title": "fix(voice): 按实例隔离适配器生命周期并保留订阅去重",
+      "status": "merged",
+      "date": "2026-11-04",
+      "url": "https://github.com/SAOS-3624/dsh-see-now/pull/7"
+    },
+    {
+      "repo": "wbb6517/magpie-computer-use",
+      "number": 1,
+      "title": "feat(bridge): 支持 Claude Desktop 与网关模式下的应用授权回退",
+      "status": "open",
+      "date": "2026-10-31",
+      "url": "https://github.com/wbb6517/magpie-computer-use/pull/1"
+    },
+    {
+      "repo": "luolangaga/tubatoolsPlugin",
+      "number": 1339,
+      "title": "[性能报告] AMD Ryzen 5 5600 / AMD Radeon RX 9060 XT",
+      "status": "merged",
+      "date": "2026-09-04",
+      "url": "https://github.com/luolangaga/tubatoolsPlugin/pull/1339"
+    },
+    {
+      "repo": "open-vela/contest2026_130_xingshuangrenran",
+      "number": 1,
+      "title": "feat: ESP32-S3-EYE 多模态 AI 硬件助手（语音唤醒·视觉·中文屏显）",
+      "status": "merged",
+      "date": "2026-07-19",
+      "url": "https://github.com/open-vela/contest2026_130_xingshuangrenran/pull/1"
+    },
+    {
+      "repo": "gfhdhytghd/OQQWall_rust",
+      "number": 10,
+      "title": "修复指令式收稿预览匿名识别",
+      "status": "merged",
+      "date": "2026-07-09",
+      "url": "https://github.com/gfhdhytghd/OQQWall_rust/pull/10"
+    }
+  ]
+}

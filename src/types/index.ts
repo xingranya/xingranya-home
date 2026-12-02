@@ -91,6 +91,27 @@ export interface AboutProject {
   pushedAt?: string;
 }
 
+export interface GitHubPullRequestItem {
+  repo: string;
+  number: number;
+  title: string;
+  status: 'merged' | 'open';
+  date: string;
+  url: string;
+}
+
+export interface GitHubActivityData {
+  username: string;
+  updatedAt: string;
+  summary: {
+    totalContributions: number;
+    commits: number;
+    pullRequests: number;
+    issues: number;
+  };
+  recentPullRequests: GitHubPullRequestItem[];
+}
+
 export interface SiteConfig {
   title: string;
   subtitle: string;

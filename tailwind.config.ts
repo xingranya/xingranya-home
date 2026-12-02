@@ -102,17 +102,17 @@ const config: Config = {
               paddingLeft: '1.25rem',
             },
             h1: {
-              fontFamily: 'MiSans, "MiSans Normal", "MiSans-Normal", "MiSans VF", sans-serif',
+              fontFamily: 'var(--font-serif)',
               fontWeight: '600',
               letterSpacing: '-0.02em',
             },
             h2: {
-              fontFamily: 'MiSans, "MiSans Normal", "MiSans-Normal", "MiSans VF", sans-serif',
+              fontFamily: 'var(--font-serif)',
               fontWeight: '600',
               letterSpacing: '-0.015em',
             },
             h3: {
-              fontFamily: 'MiSans, "MiSans Normal", "MiSans-Normal", "MiSans VF", sans-serif',
+              fontFamily: 'var(--font-serif)',
               fontWeight: '600',
             },
             code: {

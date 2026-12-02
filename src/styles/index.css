@@ -99,7 +99,7 @@
 @layer base {
   :root {
     color-scheme: light;
-    --font-sans: 'MiSans', 'MiSans Normal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
     --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', Georgia, serif;
     --font-quote: 'Ma Shan Zheng', 'KaiTi', 'STKaiti', serif;
     --bg-paper: #FDF6F8;

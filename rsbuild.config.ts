@@ -128,15 +128,6 @@ export default defineConfig({
       },
       {
         tag: 'link',
-        attrs: {
-          rel: 'stylesheet',
-          href: '/fonts/misans/misans-optimized.css',
-          media: 'print',
-          onload: "this.media='all'",
-        },
-      },
-      {
-        tag: 'link',
         attrs: { rel: 'stylesheet', href: '/fonts/chinese/fonts.css' },
       },
       {

@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { PageShell } from '../components/layout/PageShell';
 import { Container } from '../components/layout/Container';
-import { getProjects, siteConfig } from '../content';
+import { getGitHubActivity, getProjects, siteConfig } from '../content';
 import type { AboutProject } from '../types';
-import { MapPin, Mail, ArrowUpRight, Star } from 'lucide-react';
+import { MapPin, Mail, ArrowUpRight, Star, GitPullRequest } from 'lucide-react';
 import { SocialLinks } from '../components/ui/SocialLinks';
 import { TechIcon } from '../components/ui/TechIcon';
 
@@ -47,7 +47,8 @@ function ProjectMeta({ project }: { project: AboutProject }) {
 export const About: React.FC = () => {
   const about = siteConfig.about;
   const author = siteConfig.author;
-  const projects = useMemo(() => getProjects().slice(0, 10), []);
+  const projects = useMemo(() => getProjects().slice(0, 12), []);
+  const githubActivity = useMemo(() => getGitHubActivity(), []);
 
   return (
     <PageShell>
@@ -251,6 +252,61 @@ export const About: React.FC = () => {
                   </a>
                 ))}
               </div>
+
+              {/* 近期 GitHub 开源贡献动态 */}
+              {githubActivity.recentPullRequests.length > 0 && (
+                <div className="pt-3 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
+                    <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-[-0.01em] inline-flex items-center gap-2">
+                      <GitPullRequest className="w-4 h-4 text-sakura-600 dark:text-[var(--sakura-accent)] shrink-0" />
+                      <span>近期 GitHub 贡献动态</span>
+                    </h3>
+                    <span className="text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400">
+                      近一年 {githubActivity.summary.totalContributions.toLocaleString()} 次贡献 ·{' '}
+                      {githubActivity.summary.commits.toLocaleString()} Commits ·{' '}
+                      {githubActivity.summary.pullRequests} PRs（同步于 {githubActivity.updatedAt}）
+                    </span>
+                  </div>
+
+                  <div className="rounded border border-[var(--border-paper)] bg-[var(--card-paper)] divide-y divide-slate-200/55 dark:divide-white/[0.06]">
+                    {githubActivity.recentPullRequests.map((pr) => (
+                      <a
+                        key={pr.url}
+                        href={pr.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 hover:bg-sakura-50/40 dark:hover:bg-white/[0.03] transition-colors duration-200"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-sans tabular-nums">
+                            <span
+                              className={
+                                pr.status === 'merged'
+                                  ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                                  : 'font-medium text-amber-700 dark:text-amber-300'
+                              }
+                            >
+                              {pr.status === 'merged' ? '已合入' : '评审中'}
+                            </span>
+                            <span className="opacity-35">&bull;</span>
+                            <span className="font-mono text-slate-600 dark:text-slate-300">
+                              {pr.repo} #{pr.number}
+                            </span>
+                          </div>
+                          <p className="text-[13.5px] font-sans text-slate-800 dark:text-slate-100 group-hover:text-sakura-700 dark:group-hover:text-[var(--sakura-accent)] transition-colors duration-200 leading-snug">
+                            {pr.title}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 text-xs font-sans tabular-nums text-slate-500 dark:text-slate-400">
+                          <time dateTime={pr.date}>{pr.date}</time>
+                          <ArrowUpRight className="w-3.5 h-3.5 opacity-55 transition-[transform,opacity,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:text-sakura-600 dark:group-hover:text-sakura-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           )}
 
@@ -268,7 +324,7 @@ export const About: React.FC = () => {
             <div className="pt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-sans text-slate-500 dark:text-slate-400 border-t border-slate-200/50 dark:border-white/[0.06]">
               <span>技术驱动：Rsbuild · React 19 · Tailwind CSS</span>
               <span className="opacity-40">&bull;</span>
-              <span>字体体系：MiSans · Noto Serif SC · JetBrains Mono</span>
+              <span>字体体系：系统无衬线 · Noto Serif SC · JetBrains Mono</span>
             </div>
           </section>
 
