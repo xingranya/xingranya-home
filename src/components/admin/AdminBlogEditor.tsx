@@ -11,6 +11,7 @@ import {
   Eye,
   FileCode2,
   FolderPlus,
+  History,
   ImagePlus,
   Italic,
   Link as LinkIcon,
@@ -93,6 +94,37 @@ function parseFrontmatterDate(value: unknown): string {
   return String(value).trim() || formatShanghaiDateTime();
 }
 
+interface LocalDraftSnapshot {
+  savedAt: number;
+  title: string;
+  slug: string;
+  date: string;
+  banner: string;
+  cover: string;
+  description: string;
+  categoriesInput: string;
+  tagsInput: string;
+  body: string;
+}
+
+const COVER_PRESETS = [
+  { label: '暗色默认', path: '/images/home-banner-dark.webp' },
+  { label: '亮色默认', path: '/images/home-banner-light.webp' },
+] as const;
+
+function resolveCoverPreviewUrl(coverPath: string): string {
+  const trimmed = coverPath.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('data:')) return trimmed;
+  if (trimmed.startsWith('/')) return `https://blog.xran.uk${trimmed}`;
+  return trimmed;
+}
+
+function formatClockTime(timestamp: number): string {
+  const d = new Date(timestamp);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
   initialItem,
   rawContent,
@@ -146,9 +178,142 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
   const [metaOpen, setMetaOpen] = useState(isCreate);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [coverPreviewState, setCoverPreviewState] = useState<'loading' | 'loaded' | 'error'>('loading');
   const [notice, setNotice] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [savedPath, setSavedPath] = useState(initialPath);
   const [savedIsDraft, setSavedIsDraft] = useState(initialDraft);
+  const [recoverableDraft, setRecoverableDraft] = useState<LocalDraftSnapshot | null>(null);
+  const [lastAutoSavedAt, setLastAutoSavedAt] = useState<number | null>(null);
+
+  const draftStorageKey = `xran_blog_draft_${initialPath || 'new'}`;
+  const initialFingerprint = useMemo(
+    () =>
+      JSON.stringify({
+        title: String(parsedInitial.data.title || initialItem?.title || ''),
+        body: parsedInitial.content,
+        cover: String(parsedInitial.data.cover || '/images/home-banner-dark.webp'),
+        description: String(parsedInitial.data.description || ''),
+      }),
+    [parsedInitial, initialItem?.title],
+  );
+
+  // 初始化时检查是否存在上次未保存的本地自动暂存草稿
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(draftStorageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<LocalDraftSnapshot>;
+      if (!parsed || typeof parsed.savedAt !== 'number') return;
+      const draftBody = String(parsed.body || '');
+      const draftTitle = String(parsed.title || '');
+      if (!draftBody.trim() && !draftTitle.trim()) return;
+      const draftFingerprint = JSON.stringify({
+        title: draftTitle,
+        body: draftBody,
+        cover: String(parsed.cover || '/images/home-banner-dark.webp'),
+        description: String(parsed.description || ''),
+      });
+      if (draftFingerprint !== initialFingerprint) {
+        setRecoverableDraft({
+          savedAt: parsed.savedAt,
+          title: draftTitle,
+          slug: String(parsed.slug || ''),
+          date: String(parsed.date || ''),
+          banner: String(parsed.banner || ''),
+          cover: String(parsed.cover || '/images/home-banner-dark.webp'),
+          description: String(parsed.description || ''),
+          categoriesInput: String(parsed.categoriesInput || ''),
+          tagsInput: String(parsed.tagsInput || ''),
+          body: draftBody,
+        });
+      }
+    } catch {
+      // 忽略损坏的本地缓存
+    }
+  }, [draftStorageKey, initialFingerprint]);
+
+  // 编辑时防抖自动暂存到 localStorage，防止刷新或意外关闭丢稿
+  useEffect(() => {
+    if (typeof window === 'undefined' || viewMode === 'raw') return;
+    const currentFingerprint = JSON.stringify({
+      title,
+      body,
+      cover,
+      description,
+    });
+    if (currentFingerprint === initialFingerprint || (!title.trim() && !body.trim())) return;
+
+    const timer = window.setTimeout(() => {
+      try {
+        const payload: LocalDraftSnapshot = {
+          savedAt: Date.now(),
+          title,
+          slug,
+          date,
+          banner,
+          cover,
+          description,
+          categoriesInput,
+          tagsInput,
+          body,
+        };
+        window.localStorage.setItem(draftStorageKey, JSON.stringify(payload));
+        setLastAutoSavedAt(payload.savedAt);
+      } catch {
+        // 存储配额不足时静默跳过
+      }
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    draftStorageKey,
+    initialFingerprint,
+    viewMode,
+    title,
+    slug,
+    date,
+    banner,
+    cover,
+    description,
+    categoriesInput,
+    tagsInput,
+    body,
+  ]);
+
+  useEffect(() => {
+    setCoverPreviewState('loading');
+  }, [cover]);
+
+  const restoreLocalDraft = () => {
+    if (!recoverableDraft) return;
+    setTitle(recoverableDraft.title);
+    if (recoverableDraft.slug) {
+      setSlug(recoverableDraft.slug);
+      setSlugTouched(true);
+    }
+    if (recoverableDraft.date) setDate(recoverableDraft.date);
+    setBanner(recoverableDraft.banner);
+    setCover(recoverableDraft.cover);
+    setDescription(recoverableDraft.description);
+    if (recoverableDraft.categoriesInput) setCategoriesInput(recoverableDraft.categoriesInput);
+    setTagsInput(recoverableDraft.tagsInput);
+    setBody(recoverableDraft.body);
+    setRecoverableDraft(null);
+    setNotice({ type: 'info', text: '已恢复上次本地自动暂存的草稿内容。' });
+  };
+
+  const dismissLocalDraft = () => {
+    setRecoverableDraft(null);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(draftStorageKey);
+      } catch {
+        // 忽略清理异常
+      }
+    }
+  };
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
@@ -194,6 +359,8 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
   }, [title, banner, cover, categoriesInput, tagsInput, body]);
 
   const wordCount = useMemo(() => body.replace(/\s+/g, '').length, [body]);
+  const readingMinutes = useMemo(() => Math.max(1, Math.ceil(wordCount / 320)), [wordCount]);
+  const coverPreviewUrl = useMemo(() => resolveCoverPreviewUrl(cover), [cover]);
 
   const switchToRaw = () => {
     setRawDraftText(buildMarkdown(savedIsDraft));
@@ -299,6 +466,22 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
     [uploadImageFile, insertAtCursor],
   );
 
+  const handleDrop = useCallback(
+    async (event: React.DragEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      setIsDragOver(false);
+      const files = Array.from(event.dataTransfer?.files || []).filter((file) =>
+        file.type.startsWith('image/'),
+      );
+      if (files.length === 0) return;
+      for (const file of files) {
+        const url = await uploadImageFile(file, 'post');
+        if (url) insertAtCursor(`![${file.name.replace(/\.[^.]+$/, '')}](${url})\n`);
+      }
+    },
+    [uploadImageFile, insertAtCursor],
+  );
+
   const saveArticle = useCallback(
     async (asDraft: boolean, publishAfter: boolean) => {
       if (saving) return;
@@ -371,6 +554,15 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
         setSnapshot(savePayload.data.snapshot);
         setSavedPath(savePayload.data.path);
         setSavedIsDraft(asDraft);
+        setRecoverableDraft(null);
+        setLastAutoSavedAt(null);
+        if (typeof window !== 'undefined') {
+          try {
+            window.localStorage.removeItem(draftStorageKey);
+          } catch {
+            // 忽略清理异常
+          }
+        }
         onSaved(savePayload.data.path, savePayload.data.snapshot, asDraft);
 
         if (publishAfter) {
@@ -390,7 +582,7 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
         setSaving(false);
       }
     },
-    [saving, viewMode, validationErrors, slug, title, currentPath, buildMarkdown, snapshot, onSaved, onRequestPublish],
+    [saving, viewMode, validationErrors, slug, title, currentPath, buildMarkdown, snapshot, draftStorageKey, onSaved, onRequestPublish],
   );
 
   // Ctrl+S 快捷保存
@@ -523,6 +715,38 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
         </div>
       </div>
 
+      {/* 本地自动暂存草稿恢复条 */}
+      {recoverableDraft && (
+        <div
+          role="status"
+          className="mx-4 mt-2.5 px-3 py-2 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div className="flex items-center gap-2 text-[var(--admin-text-main)]">
+            <History className="w-3.5 h-3.5 text-[var(--admin-accent)] shrink-0" />
+            <span>
+              发现 {formatClockTime(recoverableDraft.savedAt)} 自动暂存的未保存草稿
+              {recoverableDraft.title ? `（《${recoverableDraft.title}》）` : ''}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={restoreLocalDraft}
+              className="admin-btn admin-btn-secondary admin-btn-sm !py-1"
+            >
+              恢复草稿
+            </button>
+            <button
+              type="button"
+              onClick={dismissLocalDraft}
+              className="text-xs text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)] px-1.5 py-1 cursor-pointer"
+            >
+              忽略
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 提示与规范校验栏 */}
       {notice && (
         <div role="status" className={`admin-workspace-notice mx-4 mt-2.5 ${notice.type}`}>
@@ -610,8 +834,46 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
               />
             </label>
             <div className="space-y-1">
-              <span className="text-slate-500 font-medium block">封面图 cover（必填，支持外链或站内路径）</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">封面图 cover（必填）</span>
+                <div className="flex items-center gap-1 text-[11px]">
+                  {COVER_PRESETS.map((preset) => (
+                    <button
+                      key={preset.path}
+                      type="button"
+                      onClick={() => setCover(preset.path)}
+                      className={`px-1.5 py-0.5 rounded border transition-colors cursor-pointer ${
+                        cover.trim() === preset.path
+                          ? 'border-[var(--admin-accent)] text-[var(--admin-accent)] bg-[var(--admin-surface)]'
+                          : 'border-[var(--admin-border)] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="flex items-center gap-1.5">
+                {coverPreviewUrl && coverPreviewState !== 'error' && (
+                  <div
+                    className={`relative w-12 h-8 rounded overflow-hidden border border-[var(--admin-border)] shrink-0 ${
+                      cover.includes('light')
+                        ? 'bg-gradient-to-br from-rose-100 via-pink-50 to-amber-50'
+                        : 'bg-gradient-to-br from-[#2a2033] via-[#3d2538] to-[#1a1523]'
+                    }`}
+                  >
+                    <img
+                      src={coverPreviewUrl}
+                      alt="封面预览"
+                      referrerPolicy="no-referrer"
+                      onLoad={() => setCoverPreviewState('loaded')}
+                      onError={() => setCoverPreviewState('error')}
+                      className={`w-full h-full object-cover transition-opacity duration-200 ${
+                        coverPreviewState === 'loaded' ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  </div>
+                )}
                 <input
                   className="admin-input font-mono !py-1.5 flex-1 min-w-0"
                   value={cover}
@@ -703,13 +965,22 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
               disabled={uploading}
               onClick={() => inlineImageInputRef.current?.click()}
               className="px-2 py-1 rounded hover:bg-sakura-50 dark:hover:bg-sakura-950/50 text-sakura-600 dark:text-sakura-300 flex items-center gap-1"
-              title="上传图片到图仓并插入（也支持在编辑区直接 Ctrl+V 粘贴截图）"
+              title="上传图片到图仓并插入（支持 Ctrl+V 粘贴或直接拖拽图片文件到编辑区）"
             >
               <ImagePlus className="w-3.5 h-3.5" />
-              <span>插图（支持粘贴）</span>
+              <span>插图（粘贴/拖拽）</span>
             </button>
           </div>
-          <span className="text-[11px] font-mono text-slate-400 shrink-0">{wordCount} 字</span>
+          <div className="flex items-center gap-2.5 text-[11px] font-mono tabular-nums text-[var(--admin-text-muted)] shrink-0">
+            {lastAutoSavedAt && (
+              <span className="hidden sm:inline text-[var(--admin-text-faint)]">
+                已自动暂存 {formatClockTime(lastAutoSavedAt)}
+              </span>
+            )}
+            <span>
+              {wordCount} 字 · 约 {readingMinutes} 分钟阅读
+            </span>
+          </div>
         </div>
       )}
 
@@ -721,35 +992,52 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
             value={rawDraftText}
             onChange={(event) => setRawDraftText(event.target.value)}
             spellCheck={false}
-            className="w-full h-full p-5 bg-transparent font-mono text-sm leading-relaxed text-slate-900 dark:text-slate-100 outline-none resize-none overflow-y-auto"
+            className="w-full h-full p-5 bg-transparent font-mono text-sm leading-relaxed text-[var(--admin-text-main)] outline-none resize-none overflow-y-auto"
           />
         ) : (
           <>
             {(viewMode === 'edit' || viewMode === 'split') && (
-              <div className={`${viewMode === 'split' ? 'w-1/2 border-r border-slate-200 dark:border-slate-800' : 'w-full'} h-full flex flex-col`}>
+              <div
+                onDragOver={(event) => {
+                  if (Array.from(event.dataTransfer?.types || []).includes('Files')) {
+                    event.preventDefault();
+                    setIsDragOver(true);
+                  }
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={(event) => void handleDrop(event)}
+                className={`${viewMode === 'split' ? 'w-1/2 border-r border-[var(--admin-border)]' : 'w-full'} h-full flex flex-col relative transition-colors ${
+                  isDragOver ? 'ring-2 ring-inset ring-[var(--admin-accent)] bg-[var(--admin-accent-soft)]' : ''
+                }`}
+              >
+                {isDragOver && (
+                  <div className="pointer-events-none absolute inset-3 z-10 rounded-lg border-2 border-dashed border-[var(--admin-accent)] bg-[var(--admin-surface)]/85 flex items-center justify-center text-xs font-medium text-[var(--admin-accent)]">
+                    松开鼠标，自动上传图片到图仓并插入正文
+                  </div>
+                )}
                 <textarea
                   ref={textareaRef}
                   aria-label="博客文章正文"
                   value={body}
                   onChange={(event) => setBody(event.target.value)}
                   onPaste={(event) => void handlePaste(event)}
-                  placeholder="在这里写正文 Markdown… 支持直接粘贴截图自动上传图仓！"
-                  className="w-full h-full p-5 bg-transparent text-slate-900 dark:text-slate-100 font-mono text-sm leading-relaxed outline-none resize-none overflow-y-auto"
+                  placeholder="在这里写正文 Markdown… 支持 Ctrl+V 粘贴截图或直接拖入图片文件自动上传图仓！"
+                  className="w-full h-full p-5 bg-transparent text-[var(--admin-text-main)] font-mono text-sm leading-relaxed outline-none resize-none overflow-y-auto"
                 />
               </div>
             )}
             {(viewMode === 'preview' || viewMode === 'split') && (
-              <div className={`${viewMode === 'split' ? 'w-1/2' : 'w-full'} h-full overflow-y-auto p-6 bg-slate-50/40 dark:bg-[#14101A]/70`}>
+              <div className={`${viewMode === 'split' ? 'w-1/2' : 'w-full'} h-full overflow-y-auto p-6 bg-[var(--admin-surface-subtle)]`}>
                 <div className="max-w-3xl mx-auto space-y-4">
                   {title && (
-                    <h1 className="text-2xl font-serif font-bold text-slate-900 dark:text-slate-100 pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <h1 className="text-2xl font-serif font-bold text-[var(--admin-text-main)] pb-3 border-b border-[var(--admin-border)]">
                       {title}
                     </h1>
                   )}
                   {body ? (
                     <MarkdownRenderer content={body} />
                   ) : (
-                    <div className="py-16 text-center text-xs font-mono text-slate-400">
+                    <div className="py-16 text-center text-xs font-mono text-[var(--admin-text-faint)]">
                       左侧输入 Markdown 即可实时预览排版效果
                     </div>
                   )}

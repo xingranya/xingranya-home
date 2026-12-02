@@ -1,43 +1,59 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { Container } from '../components/layout/Container';
 import { PageShell } from '../components/layout/PageShell';
-import { getAllDiaries, siteConfig } from '../content';
+import { getAllDiaries, getBlogPosts, siteConfig } from '../content';
 import { formatDateShort, getYear } from '../lib/date';
-import {
-  History,
-  Feather,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+
+type ArchiveFilter = 'all' | 'blog' | 'diary';
 
 interface TimelineItem {
   id: string;
   slug: string;
   title: string;
   date: string;
-  type: 'diary';
+  type: 'blog' | 'diary';
+  external: boolean;
   category?: string;
-  readingTime?: string;
-  summary?: string;
 }
 
 export const Archives: React.FC = () => {
   const allDiaries = useMemo(() => getAllDiaries(), []);
+  const allBlogPosts = useMemo(() => getBlogPosts(), []);
+  const [filter, setFilter] = useState<ArchiveFilter>('all');
 
-  // 聚合手记内容为统一时间轴数据源
-  const timelineItems: TimelineItem[] = useMemo(() => {
-    return allDiaries.map((d) => ({
+  // 聚合双站内容（博客长文 + 主页手记）为统一时间轴
+  const allTimelineItems: TimelineItem[] = useMemo(() => {
+    const blogItems: TimelineItem[] = allBlogPosts.map((post) => ({
+      id: `blog-${post.slug}`,
+      slug: post.url,
+      title: post.title,
+      date: post.date,
+      type: 'blog',
+      external: true,
+      category: post.category,
+    }));
+
+    const diaryItems: TimelineItem[] = allDiaries.map((d) => ({
       id: `diary-${d.slug}`,
       slug: `/diaries/${d.slug}`,
       title: d.title,
       date: d.date,
-      type: 'diary' as const,
-      category: '手记随笔',
-      readingTime: '2 min',
-      summary: d.summary,
-    })).sort(
+      type: 'diary',
+      external: false,
+      category: d.mood || '手记',
+    }));
+
+    return [...blogItems, ...diaryItems].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
     );
-  }, [allDiaries]);
+  }, [allBlogPosts, allDiaries]);
+
+  const timelineItems = useMemo(() => {
+    if (filter === 'all') return allTimelineItems;
+    return allTimelineItems.filter((item) => item.type === filter);
+  }, [allTimelineItems, filter]);
 
   // 按年份分组
   const itemsByYear = useMemo(() => {
@@ -56,99 +72,140 @@ export const Archives: React.FC = () => {
 
   const archivesPage = siteConfig.archivesPage;
   const pageTitle = archivesPage?.title || '时光归档';
-  const pageSubtitle = archivesPage?.subtitle || `共收录 ${timelineItems.length} 篇生活随笔与手记，依时间轨迹沉淀与梳理。`;
+  const pageSubtitle = `汇集博客长文与主页手记共 ${allTimelineItems.length} 篇，沿时间脉络翻阅历年记录。`;
+
+  const filterOptions: { value: ArchiveFilter; label: string; count: number }[] = [
+    { value: 'all', label: '全部', count: allTimelineItems.length },
+    { value: 'blog', label: '博客长文', count: allBlogPosts.length },
+    { value: 'diary', label: '主页手记', count: allDiaries.length },
+  ];
 
   return (
     <PageShell>
       <Container size="narrow">
-        {/* 顶部标题区 (手记同款居中规范) */}
-        <div className="mb-4 pb-3.5 sm:mb-10 sm:pb-6 border-b border-slate-200/70 dark:border-slate-800/70 font-sans text-center">
-          <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 text-[11px] font-mono tracking-wider text-slate-600 dark:text-slate-400 mb-2">
-            <History className="w-3 h-3 text-sakura-600 dark:text-sakura-400" />
-            <span>ARCHIVES</span>
-          </div>
-
-          <h1 className="font-sans text-2xl sm:text-4xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
+        {/* 顶部标题与双站筛选区 */}
+        <header className="mb-6 pb-5 sm:mb-10 sm:pb-6 border-b border-[var(--border-paper)] font-sans text-center">
+          <h1 className="font-serif text-2xl sm:text-4xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
             {pageTitle}
           </h1>
 
-          {pageSubtitle && (
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 sm:mt-2 font-sans max-w-md mx-auto">
-              {pageSubtitle}
-            </p>
-          )}
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 font-sans max-w-md mx-auto">
+            {pageSubtitle}
+          </p>
 
-          {/* 状态指示胶囊 */}
-          <div className="mt-3.5 sm:mt-5 flex items-center justify-center gap-2">
-            <div className="px-3 py-1.5 rounded-sm text-xs font-sans flex items-center space-x-1.5 bg-sakura-50 dark:bg-sakura-950/60 text-sakura-700 dark:text-sakura-300 font-semibold border border-sakura-300/80 dark:border-sakura-700/80 shadow-2xs">
-              <Feather className="w-3 h-3" />
-              <span>手记随笔</span>
-              <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded-sm bg-sakura-100 dark:bg-sakura-900/60 text-sakura-700 dark:text-sakura-300 font-medium">
-                {timelineItems.length} 篇
-              </span>
-            </div>
+          {/* 连通式分段筛选 */}
+          <div
+            role="group"
+            aria-label="按内容来源筛选归档"
+            className="mt-4 sm:mt-5 inline-flex items-center p-1 rounded-md border border-[var(--border-paper)] bg-[var(--card-paper)]"
+          >
+            {filterOptions.map((option) => {
+              const active = filter === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(option.value)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-sans transition-colors duration-200 cursor-pointer ${
+                    active
+                      ? 'bg-[var(--sakura-wash)] text-[var(--sakura-accent)] font-medium'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span>{option.label}</span>
+                  <span className="text-[11px] font-mono tabular-nums opacity-75">
+                    {option.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </header>
 
-        {/* 垂直时间轴内容流（紧凑年谱排版） */}
-        <div className="space-y-8 pb-16 font-sans">
+        {/* 垂直时间轴内容流 */}
+        <div className="space-y-9 pb-16 font-sans">
           {years.map((year) => (
-            <div key={year} className="relative">
+            <section key={year} className="relative">
               {/* 年份标题与数量统计 */}
               <div className="flex items-center space-x-3 mb-3.5">
-                <span className="font-serif text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-200 tracking-tight">
+                <span className="font-serif text-2xl sm:text-3xl font-semibold text-slate-800 dark:text-slate-100 tracking-tight tabular-nums">
                   {year}
                 </span>
-                <div className="flex-1 h-px bg-slate-200/70 dark:bg-slate-800/70" />
-                <span className="text-xs font-mono text-slate-400 dark:text-slate-500">
+                <div className="flex-1 h-px bg-[var(--border-paper)]" />
+                <span className="text-xs font-mono tabular-nums text-slate-400 dark:text-slate-500">
                   {itemsByYear[year].length} 篇
                 </span>
               </div>
 
-              {/* 时间轴树状条目 (精确轴线与单行流线排版) */}
-              <div className="relative pl-6 sm:pl-7 space-y-0.5 before:content-[''] before:absolute before:left-2 sm:before:left-2.5 before:top-2 before:bottom-2 before:w-px before:bg-slate-200/80 dark:before:bg-slate-800/80">
-                {itemsByYear[year].map((item) => (
-                  <div key={item.id} className="relative group">
-                    {/* 时间轴微节点圆点 (移动端对准首行文字，桌面端居中) */}
-                    <div className="absolute -left-[19px] sm:-left-[21px] top-3 sm:top-1/2 sm:-translate-y-1/2 w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 group-hover:bg-sakura-500 transition-colors" />
-
-                    {/* 归档行卡片 (桌面端优雅单行，移动端自适应展示完整标题) */}
-                    <Link
-                      href={item.slug}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between py-2 sm:py-1.5 px-2 -mx-1.5 rounded-sm hover:bg-slate-100/50 dark:hover:bg-slate-900/50 transition-colors group gap-1 sm:gap-2"
-                    >
-                      <div className="flex items-start sm:items-center space-x-2 sm:space-x-2.5 min-w-0 pr-1 sm:pr-2">
-                        {/* 发布日期 (MM-DD) */}
-                        <span className="font-mono text-xs text-slate-400 dark:text-slate-500 shrink-0 select-none mt-0.5 sm:mt-0">
+              {/* 时间轴树状条目 */}
+              <div className="relative pl-6 sm:pl-7 space-y-0.5 before:content-[''] before:absolute before:left-2 sm:before:left-2.5 before:top-2 before:bottom-2 before:w-px before:bg-[var(--border-paper)]">
+                {itemsByYear[year].map((item) => {
+                  const rowContent = (
+                    <>
+                      <div className="flex items-start sm:items-center space-x-2.5 min-w-0 pr-2">
+                        <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500 shrink-0 select-none mt-0.5 sm:mt-0">
                           {formatDateShort(item.date)}
                         </span>
 
-                        {/* 标题 */}
-                        <span className="text-[13px] sm:text-sm text-slate-800 dark:text-slate-200 group-hover:text-sakura-600 dark:group-hover:text-sakura-400 font-medium transition-colors sm:truncate leading-snug">
+                        <span className="text-[13.5px] sm:text-sm text-slate-800 dark:text-slate-200 group-hover:text-[var(--sakura-accent)] font-medium transition-colors duration-200 sm:truncate leading-snug">
                           {item.title}
                         </span>
+                      </div>
 
-                        {/* 分类微标签 (桌面端展示) */}
+                      <div className="flex items-center gap-2 pl-12 sm:pl-0 shrink-0">
                         {item.category && (
-                          <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
+                          <span className="hidden sm:inline-block text-[10.5px] font-sans text-slate-400 dark:text-slate-500 shrink-0">
                             {item.category}
                           </span>
                         )}
-                      </div>
-
-                      {/* 类型标 (手记标签) */}
-                      {item.type === 'diary' && (
-                        <div className="flex items-center pl-10 sm:pl-0 shrink-0">
-                          <span className="px-1.5 py-0.5 rounded-sm bg-sakura-50 dark:bg-sakura-950/40 text-sakura-600 dark:text-sakura-400 text-[10.5px] font-mono leading-none">
+                        {item.type === 'diary' ? (
+                          <span className="px-1.5 py-0.5 rounded-sm bg-[var(--sakura-wash)] text-[var(--sakura-accent)] text-[10.5px] font-sans leading-none">
                             手记
                           </span>
-                        </div>
+                        ) : (
+                          <span className="inline-flex items-center gap-0.5 text-[10.5px] font-sans text-slate-400 dark:text-slate-500 group-hover:text-[var(--sakura-accent)] transition-colors duration-200">
+                            <span>博客</span>
+                            <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  );
+
+                  const rowClass =
+                    'flex flex-col sm:flex-row sm:items-center justify-between py-2 sm:py-1.5 px-2.5 -mx-2 rounded hover:bg-[var(--card-paper)] transition-colors duration-200 group gap-1 sm:gap-2';
+
+                  return (
+                    <div key={item.id} className="relative group">
+                      {/* 时间轴微节点圆点 */}
+                      <div
+                        className={`absolute -left-[19px] sm:-left-[21px] top-3 sm:top-1/2 sm:-translate-y-1/2 w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
+                          item.type === 'diary'
+                            ? 'bg-sakura-400/80 dark:bg-sakura-400/70 group-hover:bg-[var(--sakura-accent)]'
+                            : 'bg-slate-300 dark:bg-slate-600 group-hover:bg-[var(--sakura-accent)]'
+                        }`}
+                      />
+
+                      {item.external ? (
+                        <a
+                          href={item.slug}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={rowClass}
+                        >
+                          {rowContent}
+                        </a>
+                      ) : (
+                        <Link href={item.slug} className={rowClass}>
+                          {rowContent}
+                        </Link>
                       )}
-                    </Link>
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
-            </div>
+            </section>
           ))}
 
           {years.length === 0 && (

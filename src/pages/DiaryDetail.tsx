@@ -14,7 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Feather,
-  Sparkles,
+  Link2,
+  Check,
 } from 'lucide-react';
 
 export const DiaryDetail: React.FC = () => {
@@ -29,6 +30,26 @@ export const DiaryDetail: React.FC = () => {
   const diaryMeta = useMemo(() => (slug ? getDiaryBySlug(slug) : null), [slug]);
   const [diary, setDiary] = React.useState(() => diaryMeta);
   const [contentLoading, setContentLoading] = React.useState(false);
+  const [copiedLink, setCopiedLink] = React.useState(false);
+
+  const handleCopyLink = async () => {
+    const shareUrl = window.location.href;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = shareUrl;
+      input.setAttribute('readonly', 'true');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      input.remove();
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   React.useEffect(() => {
     if (!slug) {
@@ -120,41 +141,59 @@ export const DiaryDetail: React.FC = () => {
             {/* 手记纸张大卡片（单栏居中，温润自然） */}
             <article className="p-4 sm:p-7 md:p-8 paper-sheet-realistic space-y-5 text-slate-800 dark:text-slate-200">
               {/* 头部元数据栏 */}
-              <header className="pb-4 border-b border-slate-200/70 dark:border-slate-800/70 space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-mono text-slate-500 dark:text-slate-400">
+              <header className="pb-4 border-b border-[var(--border-paper)] space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="flex items-center space-x-1 font-semibold text-slate-800 dark:text-slate-200 font-serif">
-                      <Calendar className="w-3.5 h-3.5 text-sakura-600 dark:text-sakura-400" />
+                    <span className="flex items-center space-x-1 font-semibold text-slate-800 dark:text-slate-200 font-serif tabular-nums">
+                      <Calendar className="w-3.5 h-3.5 text-[var(--sakura-accent)]" />
                       <time dateTime={diary.date}>{formatDate(diary.date)}</time>
                       {diary.time && <span className="font-mono text-xs opacity-75">{diary.time}</span>}
                     </span>
 
                     {diary.weather && (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-800 text-[10.5px] font-sans">
+                      <span className="px-1.5 py-0.5 rounded-sm bg-black/[0.04] dark:bg-white/[0.06] text-[10.5px] font-sans">
                         {diary.weather}
                       </span>
                     )}
 
                     {diary.mood && (
-                      <span className="px-1.5 py-0.5 rounded-xs bg-sakura-50 dark:bg-sakura-950/30 text-sakura-800 dark:text-sakura-300 text-[10.5px] font-sans border border-sakura-200/40 dark:border-sakura-800/30">
+                      <span className="px-1.5 py-0.5 rounded-sm bg-[var(--sakura-wash)] text-[var(--sakura-accent)] text-[10.5px] font-sans">
                         {diary.mood}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center space-x-1.5 text-[10.5px]">
+                  <div className="flex items-center gap-2 text-[11px] tabular-nums">
                     {diary.location && (
-                      <span className="flex items-center space-x-1 text-slate-400">
-                        <MapPin className="w-3 h-3 text-slate-400" />
+                      <span className="flex items-center space-x-1 text-slate-400 dark:text-slate-500 font-sans">
+                        <MapPin className="w-3 h-3" />
                         <span>{diary.location}</span>
                       </span>
                     )}
                     {diary.wordCount > 0 && (
                       <>
-                        {diary.location && <span>&bull;</span>}
-                        <span>约 {diary.wordCount} 字</span>
+                        {diary.location && <span aria-hidden="true">&bull;</span>}
+                        <span className="font-sans">约 {diary.wordCount} 字</span>
                       </>
                     )}
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-[var(--border-paper)] bg-[var(--card-paper)] text-slate-600 dark:text-slate-300 hover:text-[var(--sakura-accent)] hover:border-[var(--sakura-accent)] font-sans transition-colors duration-200 cursor-pointer"
+                      aria-label="复制手记链接"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-600 dark:text-emerald-400">已复制</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-3 h-3" />
+                          <span>复制链接</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
@@ -164,7 +203,7 @@ export const DiaryDetail: React.FC = () => {
 
                 {/* 摘要与心境引言 */}
                 {diary.summary && (
-                  <div className="p-3.5 rounded-md bg-slate-100/60 dark:bg-slate-900/50 text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-serif italic">
+                  <div className="p-3.5 rounded-md bg-black/[0.03] dark:bg-white/[0.04] border border-[var(--border-paper)] text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-serif italic">
                     {diary.summary}
                   </div>
                 )}
@@ -175,9 +214,9 @@ export const DiaryDetail: React.FC = () => {
                     {diary.tags.map((t) => (
                       <span
                         key={t}
-                        className="inline-flex items-center space-x-0.5 text-[10.5px] font-mono px-1.5 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200/50 dark:border-slate-700/50"
+                        className="inline-flex items-center space-x-1 text-[10.5px] font-sans px-2 py-0.5 rounded-sm bg-black/[0.035] dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border border-[var(--border-paper)]"
                       >
-                        <Tag className="w-2.5 h-2.5 opacity-50" />
+                        <Tag className="w-2.5 h-2.5 opacity-55" />
                         <span>{t}</span>
                       </span>
                     ))}
@@ -189,9 +228,9 @@ export const DiaryDetail: React.FC = () => {
               <div className="min-h-[260px] leading-relaxed font-sans text-sm sm:text-base">
                 {contentLoading && !cleanContent ? (
                   <div className="space-y-3 animate-pulse" aria-busy="true" aria-label="正文加载中">
-                    <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-11/12" />
-                    <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full" />
-                    <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-9/12" />
+                    <div className="h-3 bg-black/[0.06] dark:bg-white/[0.08] rounded w-11/12" />
+                    <div className="h-3 bg-black/[0.06] dark:bg-white/[0.08] rounded w-full" />
+                    <div className="h-3 bg-black/[0.06] dark:bg-white/[0.08] rounded w-9/12" />
                   </div>
                 ) : (
                   <MarkdownRenderer content={cleanContent} />
@@ -199,17 +238,17 @@ export const DiaryDetail: React.FC = () => {
               </div>
 
               {/* 底部作者寄语 */}
-              <footer className="mt-6 pt-5 border-t border-slate-200/70 dark:border-slate-800/70 space-y-4">
-                <div className="p-3.5 rounded-md bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800/60 flex items-start space-x-2.5 text-xs text-slate-600 dark:text-slate-400">
-                  <Sparkles className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0 mt-0.5" />
+              <footer className="mt-6 pt-5 border-t border-[var(--border-paper)] space-y-4">
+                <div className="p-3.5 rounded-md bg-black/[0.025] dark:bg-white/[0.035] border border-[var(--border-paper)] flex items-start space-x-2.5 text-xs text-slate-600 dark:text-slate-300">
+                  <Feather className="w-3.5 h-3.5 text-[var(--sakura-accent)] shrink-0 mt-0.5" />
                   <div className="leading-relaxed font-sans">
                     <strong>落纸为念：</strong>
                     生活由散落的切片构成。撰于 <strong>{siteConfig.author.name}</strong> 的生活手记簿，记录当下真实的心境与思考。
                   </div>
                 </div>
 
-                {/* 上一篇 / 下一篇手记极简轻量导航（无框纯净排版） */}
-                <nav aria-label="手记上下篇导航" className="pt-4 sm:pt-5 mt-2 sm:mt-3 border-t border-slate-200/70 dark:border-slate-800/60 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
+                {/* 上一篇 / 下一篇手记极简轻量导航 */}
+                <nav aria-label="手记上下篇导航" className="pt-4 sm:pt-5 mt-2 sm:mt-3 border-t border-[var(--border-paper)] grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6">
                   {prevDiary ? (
                     <Link
                       href={`/diaries/${prevDiary.slug}`}

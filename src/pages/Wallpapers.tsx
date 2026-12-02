@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ImageOff,
   Search,
+  Shuffle,
   X,
 } from 'lucide-react';
 import { Container } from '../components/layout/Container';
@@ -176,6 +177,27 @@ export const Wallpapers: React.FC = () => {
     }
   };
 
+  const pickRandom = (trigger?: HTMLButtonElement | null) => {
+    if (visibleItems.length === 0) return;
+    if (trigger) returnFocusRef.current = trigger;
+    const pool =
+      visibleItems.length > 1 && activeId
+        ? visibleItems.filter((item) => item.id !== activeId)
+        : visibleItems;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    if (chosen) {
+      setActiveId(chosen.id);
+      dialogRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  };
+
+  const searchByTag = (tag: string) => {
+    setActiveId(null);
+    setFilter('全部');
+    setQuery(tag);
+    setSearchQuery(tag);
+  };
+
   return (
     <PageShell className="wall-page">
       <Container size="wide">
@@ -213,39 +235,51 @@ export const Wallpapers: React.FC = () => {
               </button>
             ))}
           </div>
-          <div className="wall-search">
-            <Search size={16} aria-hidden="true" />
-            <input
-              ref={searchRef}
-              aria-label="搜索番剧"
-              aria-describedby="wall-search-help"
-              placeholder="搜索片名、别名、年份或标签"
-              value={query}
-              onCompositionStart={() => { composingRef.current = true; }}
-              onCompositionEnd={(event) => {
-                composingRef.current = false;
-                setSearchQuery(event.currentTarget.value);
-              }}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                if (!composingRef.current) setSearchQuery(event.target.value);
-              }}
-              onKeyDown={(event) => {
-                if (composingRef.current || event.nativeEvent.isComposing) return;
-                if (event.key === 'Escape') clearSearch();
-                if (event.key === 'Enter' && visibleItems[0]) {
-                  event.preventDefault();
-                  returnFocusRef.current = gridRef.current?.querySelector<HTMLButtonElement>('.wall-card-button') || null;
-                  setActiveId(visibleItems[0].id);
-                }
-              }}
-              type="search"
-            />
-            {query && (
-              <button type="button" aria-label="清除搜索" onClick={clearSearch}>
-                <X size={15} />
-              </button>
-            )}
+          <div className="wall-toolbar-actions">
+            <button
+              type="button"
+              className="wall-random-btn"
+              onClick={(event) => pickRandom(event.currentTarget)}
+              disabled={visibleItems.length === 0}
+              title="从当前筛选结果中随机挑一部番剧"
+            >
+              <Shuffle size={14} aria-hidden="true" />
+              <span>随机挑一部</span>
+            </button>
+            <div className="wall-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                ref={searchRef}
+                aria-label="搜索番剧"
+                aria-describedby="wall-search-help"
+                placeholder="搜索片名、别名、年份或标签"
+                value={query}
+                onCompositionStart={() => { composingRef.current = true; }}
+                onCompositionEnd={(event) => {
+                  composingRef.current = false;
+                  setSearchQuery(event.currentTarget.value);
+                }}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  if (!composingRef.current) setSearchQuery(event.target.value);
+                }}
+                onKeyDown={(event) => {
+                  if (composingRef.current || event.nativeEvent.isComposing) return;
+                  if (event.key === 'Escape') clearSearch();
+                  if (event.key === 'Enter' && visibleItems[0]) {
+                    event.preventDefault();
+                    returnFocusRef.current = gridRef.current?.querySelector<HTMLButtonElement>('.wall-card-button') || null;
+                    setActiveId(visibleItems[0].id);
+                  }
+                }}
+                type="search"
+              />
+              {query && (
+                <button type="button" aria-label="清除搜索" onClick={clearSearch}>
+                  <X size={15} />
+                </button>
+              )}
+            </div>
           </div>
           <p id="wall-search-help" className="sr-only">支持空格组合关键词，例如“2025 恋爱”。回车查看第一部，Esc 清除搜索。</p>
         </div>
@@ -418,7 +452,15 @@ export const Wallpapers: React.FC = () => {
                   </dl>
                   <div className="wall-tags">
                     {active.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
+                      <button
+                        key={tag}
+                        type="button"
+                        className="wall-tag-btn"
+                        title={`筛选「${tag}」标签的番剧`}
+                        onClick={() => searchByTag(tag)}
+                      >
+                        #{tag}
+                      </button>
                     ))}
                   </div>
                   <div className="wall-detail-links">
@@ -446,9 +488,22 @@ export const Wallpapers: React.FC = () => {
                   <ChevronLeft size={18} />
                   <span>上一部</span>
                 </button>
-                <span aria-live="polite">
-                  {activeIndex + 1} / {visibleItems.length}
-                </span>
+                <div className="wall-dialog-paging-center">
+                  <span aria-live="polite">
+                    {activeIndex + 1} / {visibleItems.length}
+                  </span>
+                  {visibleItems.length > 1 && (
+                    <button
+                      type="button"
+                      className="wall-dialog-shuffle"
+                      onClick={() => pickRandom()}
+                      aria-label="随机换一部"
+                    >
+                      <Shuffle size={13} aria-hidden="true" />
+                      <span>换一部</span>
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => move(1)}
