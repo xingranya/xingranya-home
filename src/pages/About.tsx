@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
 import { PageShell } from '../components/layout/PageShell';
 import { Container } from '../components/layout/Container';
-import { getGitHubActivity, getProjects, siteConfig } from '../content';
+import { getAwards, getGitHubActivity, getProjects, siteConfig } from '../content';
 import type { AboutProject } from '../types';
 import { MapPin, Mail, ArrowUpRight, Star, GitPullRequest } from 'lucide-react';
 import { SocialLinks } from '../components/ui/SocialLinks';
 import { TechIcon } from '../components/ui/TechIcon';
+import { AwardsSection } from '../components/about/AwardsSection';
 
 function ProjectMeta({ project }: { project: AboutProject }) {
   return (
@@ -49,6 +50,7 @@ export const About: React.FC = () => {
   const author = siteConfig.author;
   const projects = useMemo(() => getProjects().slice(0, 12), []);
   const githubActivity = useMemo(() => getGitHubActivity(), []);
+  const awards = useMemo(() => getAwards(), []);
 
   return (
     <PageShell>
@@ -186,28 +188,12 @@ export const About: React.FC = () => {
             </section>
           )}
 
-          {/* 荣誉与奖项 */}
-          {about?.awards && about.awards.length > 0 && (
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between border-b border-[var(--border-paper)] pb-2.5">
-                <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-[-0.015em]">
-                  {about.awardsTitle || '荣誉与奖项'}
-                </h2>
-                <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                  {about.awards.length} 项
-                </span>
-              </div>
-              <ul className="space-y-2.5 list-disc pl-5 marker:text-sakura-400 dark:marker:text-sakura-400/70">
-                {about.awards.map((award) => (
-                  <li
-                    key={award}
-                    className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 font-sans leading-relaxed"
-                  >
-                    {award}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {/* 荣誉与奖项（方案 C：国赛精选展台 + 完整获奖清单） */}
+          {awards.length > 0 && (
+            <AwardsSection
+              title={about?.awardsTitle || '荣誉与奖项'}
+              items={awards}
+            />
           )}
 
           {/* 项目与贡献 */}

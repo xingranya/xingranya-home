@@ -106,50 +106,119 @@
       {
         "category": "后端",
         "items": [
-          { "name": "Java", "icon": "java", "desc": "主要后端语言" },
-          { "name": "Spring Boot", "icon": "springboot", "desc": "服务与接口" },
-          { "name": "Node.js", "icon": "nodejs", "desc": "工具链与脚本" },
-          { "name": "Kotlin", "icon": "kotlin", "desc": "JVM 补充" },
-          { "name": "MyBatis", "icon": "mybatis", "desc": "数据访问" }
+          {
+            "name": "Java",
+            "icon": "java",
+            "desc": "主要后端语言"
+          },
+          {
+            "name": "Spring Boot",
+            "icon": "springboot",
+            "desc": "服务与接口"
+          },
+          {
+            "name": "Node.js",
+            "icon": "nodejs",
+            "desc": "工具链与脚本"
+          },
+          {
+            "name": "Kotlin",
+            "icon": "kotlin",
+            "desc": "JVM 补充"
+          },
+          {
+            "name": "MyBatis",
+            "icon": "mybatis",
+            "desc": "数据访问"
+          }
         ]
       },
       {
         "category": "前端",
         "items": [
-          { "name": "Vue3", "icon": "vue", "desc": "主要前端框架" },
-          { "name": "React", "icon": "react", "desc": "页面与交互实践" },
-          { "name": "JavaScript", "icon": "javascript", "desc": "Web 基础" },
-          { "name": "HTML / CSS", "icon": "html", "desc": "结构与样式" }
+          {
+            "name": "Vue3",
+            "icon": "vue",
+            "desc": "主要前端框架"
+          },
+          {
+            "name": "React",
+            "icon": "react",
+            "desc": "页面与交互实践"
+          },
+          {
+            "name": "JavaScript",
+            "icon": "javascript",
+            "desc": "Web 基础"
+          },
+          {
+            "name": "HTML / CSS",
+            "icon": "html",
+            "desc": "结构与样式"
+          }
         ]
       },
       {
         "category": "数据库",
         "items": [
-          { "name": "MySQL", "icon": "mysql", "desc": "关系型数据" },
-          { "name": "Redis", "icon": "redis", "desc": "缓存与会话" }
+          {
+            "name": "MySQL",
+            "icon": "mysql",
+            "desc": "关系型数据"
+          },
+          {
+            "name": "Redis",
+            "icon": "redis",
+            "desc": "缓存与会话"
+          }
         ]
       },
       {
         "category": "构建与工具",
         "items": [
-          { "name": "Git", "icon": "git", "desc": "版本与协作" },
-          { "name": "Maven / Gradle", "icon": "maven", "desc": "Java 构建" },
-          { "name": "Docker", "icon": "docker", "desc": "服务封装" },
-          { "name": "Linux", "icon": "linux", "desc": "服务器环境" }
+          {
+            "name": "Git",
+            "icon": "git",
+            "desc": "版本与协作"
+          },
+          {
+            "name": "Maven / Gradle",
+            "icon": "maven",
+            "desc": "Java 构建"
+          },
+          {
+            "name": "Docker",
+            "icon": "docker",
+            "desc": "服务封装"
+          },
+          {
+            "name": "Linux",
+            "icon": "linux",
+            "desc": "服务器环境"
+          }
         ]
       }
     ],
     "awardsTitle": "荣誉与奖项",
     "awards": [
-      "2025 全国大学生计算机设计大赛（中南赛区）省级二等奖",
-      "2025 第二届 CACC 算法大赛区域赛二等奖",
-      "2026 全国大学生计算机设计大赛（中南赛区）省级一等奖",
+      "2026年度中国青年科技创新“揭榜挂帅”擂台赛机器人领域面向智慧零售的自主服务机器人研发与应用榜题（学生赛道）全国二等奖",
       "2026 全国大学生计算机设计大赛软件与应用开发（济南）赛区全国三等奖",
       "2026 第十四届“泰迪杯”数据挖掘挑战赛全国三等奖兼湖北赛区二等奖",
+      "2026 全国大学生计算机设计大赛（中南赛区）省级一等奖",
       "2026 第十六届全国大学生电子商务“创新、创意及创业”挑战赛湖北省省级选拔赛二等奖",
+      "2026 全国大学生数学建模竞赛湖北赛区省级二等奖",
       "2026 湖北省第十四届“挑战杯”大学生创业计划竞赛三等奖",
-      "2026年度中国青年科技创新“揭榜挂帅”擂台赛机器人领域面向智慧零售的自主服务机器人研发与应用榜题（学生赛道）全国二等奖",
-      "2026 全国大学生数学建模竞赛湖北赛区省级二等奖"
+      "2026 “创赢未来”创业大赛荆州市选拔赛优秀奖",
+      "2025 第二届 CCF 算法能力大赛（CACC）区域赛二等奖",
+      "2025 全国大学生计算机设计大赛（中南赛区）省级二等奖",
+      "2026 第十六届全国大学生电子商务“创新、创意及创业”挑战赛校级赛特等奖",
+      "2026 第十六届全国大学生电子商务“创新、创意及创业”挑战赛校级赛最佳创新奖",
+      "基层宫颈癌筛查云服务平台 V1.0.0（国家计算机软件著作权）",
+      "宫颈智能阅片与分级管理系统 V1.0.0（国家计算机软件著作权）",
+      "宫颈护航智能辅助筛查系统 V1.0.0（国家计算机软件著作权）",
+      "中国民用航空局轻型民用无人驾驶航空器安全操控理论培训合格证明",
+      "华为开发者学堂 HarmonyOS 应用开发者基础认证",
+      "Datawhale × 蚂蚁集团百宝箱 Agent Engineer 认证"
     ],
     "projectsTitle": "项目与贡献",
     "designTitle": "关于本站",
@@ -186,13 +255,56 @@
   },
   "header": {
     "navLinks": [
-      { "id": "nav-home", "label": "首页", "href": "/", "icon": "HomeIcon", "enabled": true },
-      { "id": "nav-blog", "label": "博客", "href": "https://blog.xran.uk", "icon": "FileText", "enabled": true, "isExternal": true },
-      { "id": "nav-archives", "label": "归档", "href": "/archives", "icon": "History", "enabled": true },
-      { "id": "nav-diaries", "label": "手记", "href": "/diaries", "icon": "Feather", "enabled": true },
-      { "id": "nav-wallpapers", "label": "番剧墙", "href": "/wallpapers", "icon": "Images", "enabled": true },
-      { "id": "nav-friends", "label": "朋友", "href": "/friends", "icon": "Users", "enabled": true },
-      { "id": "nav-about", "label": "关于", "href": "/about", "icon": "User", "enabled": true }
+      {
+        "id": "nav-home",
+        "label": "首页",
+        "href": "/",
+        "icon": "HomeIcon",
+        "enabled": true
+      },
+      {
+        "id": "nav-blog",
+        "label": "博客",
+        "href": "https://blog.xran.uk",
+        "icon": "FileText",
+        "enabled": true,
+        "isExternal": true
+      },
+      {
+        "id": "nav-archives",
+        "label": "归档",
+        "href": "/archives",
+        "icon": "History",
+        "enabled": true
+      },
+      {
+        "id": "nav-diaries",
+        "label": "手记",
+        "href": "/diaries",
+        "icon": "Feather",
+        "enabled": true
+      },
+      {
+        "id": "nav-wallpapers",
+        "label": "番剧墙",
+        "href": "/wallpapers",
+        "icon": "Images",
+        "enabled": true
+      },
+      {
+        "id": "nav-friends",
+        "label": "朋友",
+        "href": "/friends",
+        "icon": "Users",
+        "enabled": true
+      },
+      {
+        "id": "nav-about",
+        "label": "关于",
+        "href": "/about",
+        "icon": "User",
+        "enabled": true
+      }
     ],
     "enableMegaMenu": true,
     "enableSearch": true
@@ -209,25 +321,56 @@
       {
         "title": "关于",
         "links": [
-          { "label": "关于本站", "href": "https://github.com/xingranya/xingranya-home", "isExternal": true },
-          { "label": "博客", "href": "https://blog.xran.uk", "isExternal": true },
-          { "label": "关于我", "href": "/about" }
+          {
+            "label": "关于本站",
+            "href": "https://github.com/xingranya/xingranya-home",
+            "isExternal": true
+          },
+          {
+            "label": "博客",
+            "href": "https://blog.xran.uk",
+            "isExternal": true
+          },
+          {
+            "label": "关于我",
+            "href": "/about"
+          }
         ]
       },
       {
         "title": "更多",
         "links": [
-          { "label": "手记", "href": "/diaries" },
-          { "label": "全站归档", "href": "/archives" },
-          { "label": "志同道合", "href": "/friends" }
+          {
+            "label": "手记",
+            "href": "/diaries"
+          },
+          {
+            "label": "全站归档",
+            "href": "/archives"
+          },
+          {
+            "label": "志同道合",
+            "href": "/friends"
+          }
         ]
       },
       {
         "title": "联系",
         "links": [
-          { "label": "发邮件", "href": "mailto:xingranya@outlook.jp", "isExternal": true },
-          { "label": "GitHub", "href": "https://github.com/xingranya", "isExternal": true },
-          { "label": "日常说说", "href": "/says" }
+          {
+            "label": "发邮件",
+            "href": "mailto:xingranya@outlook.jp",
+            "isExternal": true
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/xingranya",
+            "isExternal": true
+          },
+          {
+            "label": "日常说说",
+            "href": "/says"
+          }
         ]
       }
     ],

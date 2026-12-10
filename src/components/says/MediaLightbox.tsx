@@ -9,10 +9,20 @@ import {
   RotateCw,
   RotateCcw,
   ExternalLink,
+  ShieldCheck,
 } from 'lucide-react';
 
+export interface MediaLightboxImage {
+  url: string;
+  alt?: string;
+  thumbnail?: string;
+  caption?: string;
+  subtitle?: string;
+  badge?: string;
+}
+
 interface MediaLightboxProps {
-  images: { url: string; alt?: string; thumbnail?: string }[];
+  images: MediaLightboxImage[];
   index: number;
   onClose: () => void;
   onChange: (index: number) => void;
@@ -34,6 +44,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
   const startMouseRef = useRef({ x: 0, y: 0 });
   const startPosRef = useRef({ x: 0, y: 0 });
   const hasDraggedRef = useRef(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   // 切图时重置变换状态
   const resetTransform = useCallback(() => {
@@ -180,6 +191,16 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
   }, [handleNext, handlePrev, onClose, resetTransform]);
 
   const currentImage = images[index];
+
+  // 若目标图片已在浏览器缓存中加载完成，立即取消 loading 态
+  useEffect(() => {
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setImgLoading(false);
+      setImgError(false);
+    }
+  }, [currentImage?.url]);
+
   if (!currentImage) return null;
 
   // 使用 createPortal 挂载至 body 顶层，彻底隔离卡片 DOM 层次与父级 transform/hover
@@ -195,14 +216,20 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
         className="w-full flex items-center justify-between px-4 sm:px-6 py-3.5 z-20"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 左侧页码与缩放比 */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-slate-300 bg-white/10 dark:bg-white/5 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+        {/* 左侧页码、缩放比与可选徽章 */}
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-xs font-mono text-slate-300 bg-white/10 dark:bg-white/5 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 shrink-0">
             {index + 1} / {images.length}
           </span>
           {scale !== 1 && (
-            <span className="text-xs font-mono text-sakura-400 bg-sakura-500/10 px-2 py-0.5 rounded-full border border-sakura-400/20">
+            <span className="text-xs font-mono text-sakura-400 bg-sakura-500/10 px-2 py-0.5 rounded-full border border-sakura-400/20 shrink-0">
               {Math.round(scale * 100)}%
+            </span>
+          )}
+          {currentImage.badge && (
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-sans text-emerald-200/90 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/25 shrink-0">
+              <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+              <span>{currentImage.badge}</span>
             </span>
           )}
         </div>
@@ -251,6 +278,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             href={currentImage.url}
             target="_blank"
             rel="noreferrer"
+            data-external-bypass="true"
             className="p-1.5 sm:p-2 rounded-full hover:bg-white/15 hover:text-white transition-colors"
             title="新窗口查看原图"
             aria-label="查看原图"
@@ -310,6 +338,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
               href={currentImage.url}
               target="_blank"
               rel="noreferrer"
+              data-external-bypass="true"
               className="text-xs font-mono text-sakura-400 hover:underline inline-flex items-center gap-1"
             >
               <span>{currentImage.url}</span>
@@ -329,9 +358,11 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             }}
           >
             <img
+              ref={imgRef}
+              key={currentImage.url}
               src={currentImage.url}
               alt={currentImage.alt || '预览大图'}
-              className={`max-h-[82vh] max-w-[88vw] object-contain rounded-xs shadow-2xl pointer-events-none select-none transition-opacity duration-200 ${
+              className={`max-h-[78vh] max-w-[88vw] object-contain rounded-xs shadow-2xl pointer-events-none select-none transition-opacity duration-200 ${
                 imgLoading ? 'opacity-0' : 'opacity-100'
               }`}
               draggable={false}
@@ -357,9 +388,26 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
         )}
       </div>
 
-      {/* 底部操作提示 */}
-      <div className="w-full flex items-center justify-center pb-4 z-20 pointer-events-none">
-        <span className="text-[11px] text-white/60 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 font-mono">
+      {/* 底部元信息与操作提示 */}
+      <div
+        className="w-full flex flex-col items-center gap-2 px-4 pb-4 z-20"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {(currentImage.caption || currentImage.subtitle) && (
+          <div className="max-w-2xl w-full sm:w-auto text-center px-4 py-2 rounded bg-black/55 backdrop-blur-md border border-white/10">
+            {currentImage.caption && (
+              <p className="text-xs sm:text-[13px] font-sans font-medium text-white/95 leading-snug line-clamp-2">
+                {currentImage.caption}
+              </p>
+            )}
+            {currentImage.subtitle && (
+              <p className="mt-0.5 text-[11px] font-sans text-slate-300/85 tabular-nums">
+                {currentImage.subtitle}
+              </p>
+            )}
+          </div>
+        )}
+        <span className="text-[11px] text-white/60 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/10 font-mono pointer-events-none">
           滚轮 / 双击缩放 · 拖拽平移 · ESC 关闭
         </span>
       </div>

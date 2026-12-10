@@ -38,3 +38,7 @@ Thumbs.db
 # 同步番剧的本地备份、上传回执与凭据（credentials.env），不进入版本库
 .cache/anime-sync/
 .cache/admin-snapshots/
+.cache/cert-sync/
+
+# 临时工作区与未脱敏素材，严禁入库
+tmp/

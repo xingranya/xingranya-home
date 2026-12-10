@@ -1,9 +1,10 @@
-import type { AboutProject, BlogPostMeta, Diary, FriendItem, GitHubActivityData, Post, RecordItem, SearchItem, SiteConfig } from '../types';
+import type { AboutProject, AwardItem, AwardsData, BlogPostMeta, Diary, FriendItem, GitHubActivityData, Post, RecordItem, SearchItem, SiteConfig } from '../types';
 import siteConfigJson from './config/site.config.json';
 import projectsJson from './pages/projects.json';
 import friendsJson from './pages/friends.json';
 import blogPostsJson from './pages/blog-posts.json';
 import githubActivityJson from './pages/github-activity.json';
+import awardsJson from './pages/awards.json';
 import recordsJson from './records/records.json';
 import publicIndex from './generated/public-index.json';
 
@@ -62,6 +63,8 @@ export async function loadDiaryContent(slug: string): Promise<Diary | null> {
 export function getAllFriends(): FriendItem[] { return localStore?.getFriends() ?? friendsJson as FriendItem[]; }
 export function getProjects(): AboutProject[] { return projectsJson as AboutProject[]; }
 export function getGitHubActivity(): GitHubActivityData { return githubActivityJson as GitHubActivityData; }
+export function getAwardsData(): AwardsData { return awardsJson as AwardsData; }
+export function getAwards(): AwardItem[] { return getAwardsData().items; }
 export function getAllRecords(): RecordItem[] { return localStore?.getRecords() ?? recordsJson as RecordItem[]; }
 export function getBlogPosts(limit?: number): BlogPostMeta[] {
   const list = blogPostsJson as BlogPostMeta[];

@@ -91,6 +91,44 @@ export interface AboutProject {
   pushedAt?: string;
 }
 
+export type AwardLevel =
+  | 'national'
+  | 'provincial'
+  | 'regional'
+  | 'municipal'
+  | 'school'
+  | 'university'
+  | 'other';
+
+export interface AwardCertificate {
+  label: string;
+  thumb: string;
+  full: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export interface AwardItem {
+  id: string;
+  year: number;
+  date?: string;
+  title: string;
+  competition?: string;
+  track?: string;
+  level: AwardLevel | string;
+  levelLabel: string;
+  featured: boolean;
+  isSchoolLevel?: boolean;
+  category?: string;
+  certificates: AwardCertificate[];
+}
+
+export interface AwardsData {
+  updatedAt: string;
+  items: AwardItem[];
+}
+
 export interface GitHubPullRequestItem {
   repo: string;
   number: number;
