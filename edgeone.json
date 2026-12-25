@@ -117,6 +117,12 @@
       ]
     },
     {
+      "source": "/images/now/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public,max-age=604800,must-revalidate" }
+      ]
+    },
+    {
       "source": "/feed.xml",
       "headers": [
         { "key": "Content-Type", "value": "application/rss+xml;charset=utf-8" },

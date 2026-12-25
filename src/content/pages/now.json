@@ -1,10 +1,10 @@
 {
   "updatedAt": "2026-12-25",
-  "intro": "记录近期项目、开发环境，以及由 Magpie 编排的 AI 协作工作流。",
+  "intro": "记录近期项目、常用开发环境，以及由 Magpie 统一编排的 AI 协作流。",
   "device": [
-    "Apple M5 · 16 GB",
-    "macOS 27.3",
-    "Node 24 · Java 17 · Python 3.14 · Rust"
+    "Apple M5",
+    "16 GB 内存",
+    "macOS 27.3"
   ],
   "focus": [
     {
