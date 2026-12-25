@@ -23,7 +23,7 @@ for (const item of items) {
   assert.equal(new URL(item.sourceUrl).pathname, `/anime/${item.id}`);
 }
 const html = fs.readFileSync('dist/wallpapers/index.html', 'utf8');
-assert.ok(html.includes('<title>番剧墙 · 星苒鸭</title>'));
+assert.ok(html.includes('<title>番剧墙 · 星苒鸭 — 追番收藏与封面索引</title>'));
 assert.ok(html.includes('https://xran.uk/wallpapers'));
 assert.equal((html.match(/class="wall-card"/g) || []).length, items.length);
 const escape = (text) =>
