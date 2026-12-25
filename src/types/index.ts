@@ -166,10 +166,30 @@ export interface NowToolGroup {
   items: NowToolItem[];
 }
 
+export interface NowMcpItem {
+  name: string;
+  desc: string;
+}
+
+export interface NowSkillGroup {
+  category: string;
+  items: string[];
+}
+
+export interface NowAiWorkflow {
+  summary?: string;
+  clients?: string[];
+  mcps?: NowMcpItem[];
+  skillGroups?: NowSkillGroup[];
+  principles?: string[];
+}
+
 export interface NowData {
   updatedAt: string;
   intro?: string;
+  device?: string[];
   focus: NowFocusItem[];
+  aiWorkflow?: NowAiWorkflow;
   tools: NowToolGroup[];
 }
 

@@ -1,48 +1,151 @@
 {
   "updatedAt": "2026-12-25",
-  "intro": "记录近期专注的事情，以及日常开发常用的工具与环境。",
+  "intro": "记录近期项目、开发环境，以及由 Magpie 编排的 AI 协作工作流。",
+  "device": [
+    "Apple M5 · 16 GB",
+    "macOS 27.3",
+    "Node 24 · Java 17 · Python 3.14 · Rust"
+  ],
   "focus": [
     {
-      "title": "全栈工程实践",
-      "detail": "持续围绕 Java / Spring Boot、Vue 3、React 与 Node.js 打磨前后端项目与服务部署。"
+      "title": "双站打磨与 SEO",
+      "detail": "持续维护主站 xran.uk 与博客 blog.xran.uk：上线脱敏获奖证书方案 C、开源图标子集瘦身、系列合集与动态 OG 图，并按 Bing 与 Google Search Console 实测完成全站 SEO 加固。"
     },
     {
-      "title": "AI 开发工作流",
-      "detail": "探索命令行与桌面端 AI 协作流程，关注本地优先、可控透明与自动化效率工具。"
+      "title": "AI Agent 工作流",
+      "detail": "通过 Magpie 统一分发 MCP 服务、Skills 与全局准则到多个命令行和桌面端 AI 工具，围绕「先问清 → 出计划 → 并行执行 → 独立核验」迭代本地优先协作体验。"
     },
     {
-      "title": "维护双站内容",
-      "detail": "主站 xran.uk 收纳近况、手记、动态与朋友，技术长文沉淀在 blog.xran.uk。"
+      "title": "全栈与跨端项目",
+      "detail": "近期活跃于 EcoLink / 樱绘阁 SakuraMall、ppt-master（文本与流程图排版引擎重构）、EchoAgent 及 OQQWall_rust 卡片渲染与在线同步，持续推进 Java、TypeScript 与 Rust 实践。"
     },
     {
-      "title": "开源项目与修复",
-      "detail": "按需迭代个人仓库，也在常用开源工具里提交缺陷修复与体验改进。"
+      "title": "开源修复与沉淀",
+      "detail": "维护 GitHub-Stars-AI-Tools（gsat.xran.uk），向 ds-harness-remote、dsh-see-now 等常用工具提交修复与体验改进，并把运维、AI 工程、Android Root 与容器踩坑整理成系列文章。"
     }
   ],
+  "aiWorkflow": {
+    "summary": "用 Magpie 做统一中枢（已启用隐私脱敏），将 14 项 MCP、72 项 Skills 与全局指令同步到 18 个 AI 客户端。",
+    "clients": [
+      "Claude Code",
+      "Codex CLI",
+      "Antigravity",
+      "Cursor",
+      "DeepSeek Harness",
+      "GenOffice"
+    ],
+    "mcps": [
+      { "name": "anysearch", "desc": "联网检索与网页正文提取" },
+      { "name": "context7", "desc": "最新官方文档与 API 查询" },
+      { "name": "codegraph", "desc": "代码语义关系与调用图分析" },
+      { "name": "dbx", "desc": "受控数据库查询与结构核对" },
+      { "name": "magpie-memory", "desc": "跨 Agent 项目偏好与长期记忆" },
+      { "name": "magpie-artifacts", "desc": "交互式页面与方案预览发布" },
+      { "name": "magpie-image", "desc": "图像生成与视觉素材制作" },
+      { "name": "stitch", "desc": "UI 原型与设计系统协同" },
+      { "name": "motty", "desc": "远程终端会话协同" },
+      { "name": "pastememo", "desc": "本机剪贴板与片段速查" },
+      { "name": "andromeld", "desc": "Android 设备交互辅助" },
+      { "name": "mslx", "desc": "Minecraft 服务器运维面板" }
+    ],
+    "skillGroups": [
+      {
+        "category": "规划与研发",
+        "items": [
+          "grilling",
+          "spec-driven-develop",
+          "domain-modeling",
+          "tdd",
+          "prd",
+          "ponytail",
+          "ponytail-review",
+          "ponytail-audit",
+          "full-output-enforcement"
+        ]
+      },
+      {
+        "category": "界面与视觉",
+        "items": [
+          "impeccable",
+          "design-taste-frontend",
+          "unslop",
+          "modern-web-guidance",
+          "shadcn",
+          "hallmark",
+          "oil-ui",
+          "archify",
+          "drawio-skill",
+          "coui-kit",
+          "animejs"
+        ]
+      },
+      {
+        "category": "自动化与部署",
+        "items": [
+          "browser-skill",
+          "agent-desktop",
+          "gh-cli",
+          "sync-readme-wiki",
+          "edgeone-makers-tools",
+          "tencent-edgeone-skill",
+          "long-running-background-tasks"
+        ]
+      },
+      {
+        "category": "文档与表达",
+        "items": [
+          "genoffice",
+          "docx",
+          "pdf",
+          "humanizer-zh",
+          "prompt-optimizer"
+        ]
+      }
+    ],
+    "principles": [
+      "结论先行，再给依据；明确区分实测过、推断与不确定。",
+      "从第一性原理克制改动：只动当前任务涉及的范围，不顺手重构、不堆砌依赖。",
+      "遇到分歧先问清再规划；验证通过即停，阶段完成后沉淀交接文档。",
+      "文案自然真实，拒绝占位内容与不必要的次级说明，让排版自己说话。",
+      "严守安全边界：密钥与敏感原图不入仓库，删除、生产改动与对外发送须先确认。",
+      "工具与收口习惯：浏览器走 browser-skill，联网检索走 anysearch，文档走 genoffice；同类尝试 3 次无进展即换路，不留常驻进程。"
+    ]
+  },
   "tools": [
     {
       "category": "主力技术栈",
       "items": [
-        { "name": "Java / Spring Boot", "desc": "后端服务与接口开发" },
-        { "name": "Vue 3 / React", "desc": "前端界面与交互实现" },
-        { "name": "Node.js / TypeScript", "desc": "工程脚本与全栈工具链" },
+        { "name": "Java 17 / Spring Boot", "desc": "后端服务与接口开发" },
+        { "name": "TypeScript / Node.js 24", "desc": "工程脚本、pnpm 与全栈工具链" },
+        { "name": "Vue 3 / React 19", "desc": "前端界面与静态站点构建" },
+        { "name": "Python 3.14 / Rust / Kotlin", "desc": "图像处理、桌面工具与移动端" },
         { "name": "MySQL / Redis", "desc": "关系型存储与缓存会话" }
+      ]
+    },
+    {
+      "category": "编辑器与终端",
+      "items": [
+        { "name": "IntelliJ IDEA / Android Studio", "desc": "Java 与 Kotlin 主力 IDE" },
+        { "name": "VS Code / Cursor", "desc": "前端、脚本与轻量 AI 编程" },
+        { "name": "iTerm / Termius", "desc": "本地终端与远程 SSH 管理" },
+        { "name": "DBX", "desc": "轻量跨平台数据库客户端" }
+      ]
+    },
+    {
+      "category": "创作与效率",
+      "items": [
+        { "name": "Typora / Obsidian Prism", "desc": "技术写作与知识库整理" },
+        { "name": "draw.io / PDF Expert", "desc": "架构图示与文档批注" },
+        { "name": "LocalSend / Tailscale", "desc": "跨端传输与私密组网" },
+        { "name": "SPlayer-Next / Lightroom / CapCut", "desc": "音乐播放、修图与剪辑" }
       ]
     },
     {
       "category": "系统与运维",
       "items": [
-        { "name": "Linux", "desc": "服务器部署与日常排障" },
-        { "name": "Docker", "desc": "应用封装与容器化管理" },
-        { "name": "反向代理与内网穿透", "desc": "站点接入、证书与远程访问" }
-      ]
-    },
-    {
-      "category": "构建与协作",
-      "items": [
-        { "name": "Git / GitHub", "desc": "版本管理与开源协作" },
-        { "name": "Maven / Gradle / pnpm", "desc": "Java 与前端依赖管理" },
-        { "name": "AI 辅助开发工作流", "desc": "代码检索、重构校验与自动化文档" }
+        { "name": "Linux / Docker", "desc": "服务器部署、容器与日常排障" },
+        { "name": "EdgeOne Pages", "desc": "双站静态托管与边缘响应头" },
+        { "name": "Git / GitHub / Maven / Gradle", "desc": "版本协作与多栈构建" }
       ]
     }
   ]

@@ -656,35 +656,7 @@ html:not(.dark) .bg-sakura-600.text-white:hover {
   transform: translate3d(-50%, 0, 0);
 }
 
-.ambient-background[data-running='true'] /* WCAG AA 对比度微调：保持粉笺气质，提升次级灰字与樱粉强调色的可读性 */
-html:not(.dark) .text-slate-400 {
-  color: #627185;
-}
-
-html:not(.dark) .text-slate-500 {
-  color: #526074;
-}
-
-html:not(.dark) .text-sakura-600 {
-  color: #c43d61;
-}
-
-html:not(.dark) .bg-sakura-500.text-white,
-html:not(.dark) .bg-sakura-600.text-white {
-  background-color: #c43d61;
-}
-
-html:not(.dark) .bg-sakura-500.text-white:hover,
-html:not(.dark) .bg-sakura-600.text-white:hover {
-  background-color: #a93253;
-}
-
-.dark .dark\:text-slate-500,
-.dark .text-slate-500:not([class*='dark:text-']) {
-  color: #8896ab;
-}
-
-.ambient-glow {
+.ambient-background[data-running='true'] .ambient-glow {
   animation: ambientBreathGlow 22s ease-in-out infinite;
 }
 

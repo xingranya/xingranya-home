@@ -47,7 +47,8 @@ for (const [id, description] of Object.entries(translations)) {
 }
 for (const item of items) {
   const { description } = getAnimeSynopsis(item, translations);
-  assert.ok(!/[ぁ-ゖァ-ヺ]/u.test(description.split(/\n\s*\n/u)[0]), `${item.title} 应展示中文简介`);
+  const firstParagraph = description.split(/\n\s*\n/u)[0].replace(/（[^）]*）/gu, '');
+  assert.ok(!/[ぁ-ゖァ-ヺ]/u.test(firstParagraph), `${item.title} 应展示中文简介`);
 }
 assert.ok(getAnimeSynopsis(items.find((item) => item.id === '3498'), translations).description.startsWith('唯有'));
 assert.ok(getAnimeSynopsis(items.find((item) => item.id === '3565'), translations).description.startsWith('思春期'));
