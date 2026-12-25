@@ -5,6 +5,12 @@
 .site-nav {
   position: relative;
   isolation: isolate;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .site-search-trigger { transition: color 180ms, background-color 180ms, transform 220ms ease-out; }
@@ -46,7 +52,7 @@
 }
 
 .site-nav > a:active {
-  transform: translateY(1px) scale(0.98);
+  transform: scale(0.97);
   background-color: rgb(148 163 184 / 10%);
 }
 
@@ -71,11 +77,6 @@
   .site-nav {
     padding: 0;
     font-size: 11px;
-    scrollbar-width: none;
-  }
-
-  .site-nav::-webkit-scrollbar {
-    display: none;
   }
 
   .site-nav > a {

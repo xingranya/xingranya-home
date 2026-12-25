@@ -246,7 +246,7 @@ export const Header: React.FC = () => {
                 ref={navRef}
                 aria-label="主导航"
                 data-slider-ready={Boolean(indicator)}
-                className="site-nav flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto text-xs sm:text-sm"
+                className="site-nav flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto md:overflow-visible text-xs sm:text-sm"
               >
                 {indicator && <span ref={indicatorRef} aria-hidden="true" className="site-nav-active" style={{ transform: `translate3d(${indicator.x}px, ${indicator.y}px, 0)`, width: indicator.width, height: indicator.height }} />}
                 {navLinks.map((link) => {
