@@ -1,6 +1,7 @@
 import ReactDOM from 'react-dom/client';
 import { Router } from 'wouter';
 import { App } from './App';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { setContentSnapshot, setLocalContentStore, type ContentSnapshot } from './content';
 import './styles/index.css';
 import './styles/wallpapers.css';
@@ -20,7 +21,11 @@ async function start() {
     setLocalContentStore(AdminStore);
   }
 
-  const app = <Router><App /></Router>;
+  const app = (
+    <ErrorBoundary>
+      <Router><App /></Router>
+    </ErrorBoundary>
+  );
   if (root.hasChildNodes() && !localAdmin) ReactDOM.hydrateRoot(root, app);
   else ReactDOM.createRoot(root).render(app);
 }

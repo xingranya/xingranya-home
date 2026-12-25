@@ -19,13 +19,129 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://img1.tucang.cc https://raw.githubusercontent.com https://gimg1.baidu.com https://images.unsplash.com https://chenv.cn https://www.adnaan.site https:; connect-src 'self' https://artalk.xran.uk https:; font-src 'self' data:; media-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/about",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/archives",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/diaries",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/diaries/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/says",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/friends",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/wallpapers",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/sitemap",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/now",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache,must-revalidate" }
       ]
     },
     {
       "source": "/static/*",
       "headers": [
         { "key": "Cache-Control", "value": "public,max-age=31536000,immutable" }
+      ]
+    },
+    {
+      "source": "/fonts/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public,max-age=31536000,immutable" }
+      ]
+    },
+    {
+      "source": "/avatar*.webp",
+      "headers": [
+        { "key": "Cache-Control", "value": "public,max-age=604800,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/icons/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public,max-age=604800,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/og/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public,max-age=604800,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/feed.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/rss+xml;charset=utf-8" },
+        { "key": "Cache-Control", "value": "public,max-age=3600,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/rss.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/rss+xml;charset=utf-8" },
+        { "key": "Cache-Control", "value": "public,max-age=3600,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/feed.xsl",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xslt+xml;charset=utf-8" },
+        { "key": "Cache-Control", "value": "public,max-age=86400,must-revalidate" }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml;charset=utf-8" },
+        { "key": "Cache-Control", "value": "public,max-age=3600,must-revalidate" }
       ]
     },
     {

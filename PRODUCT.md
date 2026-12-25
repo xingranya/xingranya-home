@@ -33,12 +33,12 @@ xran.uk 是星苒鸭的个人主页。用来放下身份、精选项目、手记
 
 ## Capabilities and Constraints
 
-已有能力：首页、归档、手记、动态、友链（功能保留、名单可空）、关于（奖项 + 最多 10 个精选项目）、站点地图、RSS、外链确认、本地后台。
+已有能力：首页、归档、手记、动态、友链（功能保留、可为空或由主人维护）、番剧墙、近况（`/now`）、关于（已上线荣誉方案 C：18 项荣誉 / 19 组脱敏图仓证书 / 校级默认折叠 + 12 个精选项目）、站点地图、RSS（含 `feed.xsl` 预览页）、外链确认、静态 OG 分享图、本地双站创作台。
 
 约束：
 
 - 友链功能不能删，只允许名单为空或由主人自己加
-- 关于页项目最多 10 个精选，其余指向 GitHub
+- 关于页当前展示 12 个精选项目（单源 `projects.json` 与博客同步），其余指向 GitHub
 - 不把 blog.xran.uk 的长文搬进主站
 - 不编造奖项、客户、数据或未公开仓库
 - 私有仓库不展示
@@ -56,9 +56,9 @@ xran.uk 是星苒鸭的个人主页。用来放下身份、精选项目、手记
 
 ## Evidence on Hand
 
-- 关于页奖项与精选项目来自主人博客介绍和公开 GitHub，见 `src/content/config/site.config.json`、`src/content/pages/projects.json`
-- 头像：`public/avatar.jpg`；图标：`public/favicon.svg`
-- 友链数据当前为空：`src/content/pages/friends.json`
+- 关于页奖项与精选项目来自主人博客介绍和公开 GitHub，见 `src/content/pages/awards.json`、`src/content/config/site.config.json`、`src/content/pages/projects.json`
+- 头像：`public/avatar.webp` / `public/avatar-256.webp`；图标：`public/favicon.svg`；分享图：`public/og/*.png`
+- 友链数据当前包含 2 条友链（仍保留仅由主人维护原则）：`src/content/pages/friends.json`
 - 手记与部分文稿仍可能是模板遗留，不得当成主人经历对外宣称
 - 没有客户证言、媒体报道或付费产品数据；后续工作不得捏造
 

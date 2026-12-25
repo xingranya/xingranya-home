@@ -39,6 +39,7 @@ const DEFAULT_NAV_LINKS: NavLinkItem[] = [
   { id: 'nav-blog', href: 'https://blog.xran.uk', label: '博客', icon: 'FileText', enabled: true, isExternal: true },
   { id: 'nav-archives', href: '/archives', label: '归档', icon: 'History', enabled: true },
   { id: 'nav-diaries', href: '/diaries', label: '手记', icon: 'Feather', enabled: true },
+  { id: 'nav-now', href: '/now', label: '近况', icon: 'Sparkles', enabled: true },
   { id: 'nav-wallpapers', href: '/wallpapers', label: '番剧墙', icon: 'Images', enabled: true },
   { id: 'nav-friends', href: '/friends', label: '朋友', icon: 'Users', enabled: true },
   { id: 'nav-about', href: '/about', label: '关于', icon: 'User', enabled: true },
@@ -219,6 +220,12 @@ export const Header: React.FC = () => {
             : 'translate-y-0 opacity-100'
         }`}
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] pointer-events-auto rounded bg-white px-3 py-1.5 text-xs font-medium text-sakura-700 shadow-md ring-2 ring-sakura-400 dark:bg-[#241b2a] dark:text-sakura-200"
+        >
+          跳至正文
+        </a>
         {/* 正中心纯粹居中导航栏 */}
         <div className="max-w-4xl mx-auto flex items-center justify-center sm:min-h-[2.4rem]">
           <div

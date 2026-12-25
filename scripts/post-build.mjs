@@ -9,7 +9,8 @@ const site = JSON.parse(fs.readFileSync('src/content/config/site.config.json', '
 const index = JSON.parse(fs.readFileSync('src/content/generated/public-index.json', 'utf8'));
 const rawTemplate = fs.readFileSync('dist/index.html', 'utf8');
 const now = Date.parse(index.generatedAt);
-const routes = ['/', '/about', '/archives', '/diaries', '/says', '/friends', '/wallpapers', '/sitemap'];
+const hasNowPage = fs.existsSync('src/pages/Now.tsx');
+const routes = ['/', '/about', '/archives', '/diaries', '/says', '/friends', '/wallpapers', ...(hasNowPage ? ['/now'] : []), '/sitemap'];
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const serialize = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
@@ -24,7 +25,7 @@ function deferClientScripts(html) {
   if (sources.length === 0) return html;
 
   // 在保持首屏渲染速度的同时缩短水合等待，并缓冲水合前的首击（如搜索、主题切换），避免移动端首次点击无响应
-  const loader = `<script>(function(){var sources=${JSON.stringify(sources)};var started=false;var hydrated=false;var pendingEl=null;function load(){if(started)return;started=true;var remain=sources.length;sources.forEach(function(source){var script=document.createElement('script');script.src=source;script.async=false;script.onload=function(){remain-=1;if(remain<=0){hydrated=true;if(pendingEl&&pendingEl.isConnected){var el=pendingEl;pendingEl=null;window.requestAnimationFrame(function(){el.click();});}}};document.head.appendChild(script);});}function schedule(){window.setTimeout(load,450);}if(document.readyState==='complete'){schedule();}else{window.addEventListener('load',schedule,{once:true});}window.addEventListener('pointermove',load,{once:true,passive:true});window.addEventListener('pointerdown',load,{once:true,passive:true});window.addEventListener('touchstart',load,{once:true,passive:true});window.addEventListener('keydown',load,{once:true});document.addEventListener('click',function(e){if(hydrated)return;var btn=e.target&&e.target.closest&&e.target.closest('button');if(!btn)return;pendingEl=btn;load();},true);})();</script>`;
+  const loader = `<script>(function(){var sources=${JSON.stringify(sources)};var started=false;var hydrated=false;var pendingEl=null;function load(){if(started)return;started=true;var remain=sources.length;function finish(){remain-=1;if(remain<=0){hydrated=true;if(pendingEl&&pendingEl.isConnected){var el=pendingEl;pendingEl=null;window.requestAnimationFrame(function(){el.click();});}}}sources.forEach(function(source){var script=document.createElement('script');script.src=source;script.async=false;script.onload=finish;script.onerror=finish;document.head.appendChild(script);});}function schedule(){window.setTimeout(load,450);}if(document.readyState==='complete'){schedule();}else{window.addEventListener('load',schedule,{once:true});}window.addEventListener('pointermove',load,{once:true,passive:true});window.addEventListener('pointerdown',load,{once:true,passive:true});window.addEventListener('touchstart',load,{once:true,passive:true});window.addEventListener('keydown',load,{once:true});document.addEventListener('click',function(e){if(hydrated)return;var btn=e.target&&e.target.closest&&e.target.closest('button');if(!btn)return;pendingEl=btn;load();},true);})();</script>`;
   return documentWithoutScripts.replace('</body>', `${loader}</body>`);
 }
 
@@ -52,19 +53,86 @@ for (const route of [...routes, '/404.html']) {
     .replace(/<title>[^<]*<\/title>/, `<title>${escape(meta.title)}</title>`)
     .replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g, '')
     .replace(/<link[^>]*rel="canonical"[^>]*>/g, '')
+    .replace(/<link[^>]*rel="alternate"[^>]*hreflang="[^"]*"[^>]*>/g, '')
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div><script id="page-snapshot" type="application/json">${serialize(snapshot)}</script>`);
-  for (const [name, value] of Object.entries({ description: meta.description, robots: meta.robots, 'og:title': meta.title, 'og:description': meta.description, 'og:url': meta.canonical || '', 'twitter:title': meta.title, 'twitter:description': meta.description })) {
+  const metaFields = {
+    description: meta.description,
+    robots: meta.robots,
+    'og:type': meta.ogType || 'website',
+    'og:title': meta.title,
+    'og:description': meta.description,
+    'og:url': meta.canonical || '',
+    'twitter:title': meta.title,
+    'twitter:description': meta.description,
+    ...(meta.ogImage ? { 'og:image': meta.ogImage, 'twitter:image': meta.ogImage } : {}),
+    ...(meta.ogImageAlt ? { 'og:image:alt': meta.ogImageAlt, 'twitter:image:alt': meta.ogImageAlt } : {}),
+  };
+  for (const [name, value] of Object.entries(metaFields)) {
     const attr = name.startsWith('og:') ? 'property' : 'name';
     const pattern = new RegExp(`<meta\\s+${attr}="${name}"[^>]*>`, 'g');
     html = html.replace(pattern, () => `<meta ${attr}="${name}" content="${escape(value)}">`);
   }
-  const extra = `${meta.canonical ? `<link rel="canonical" href="${escape(meta.canonical)}">` : ''}${meta.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(meta.markdown)}">` : ''}<script data-page-schema type="application/ld+json">${serialize(meta.jsonLd)}</script>`;
+  const hreflangTags = meta.hreflang
+    ? `<link rel="alternate" hreflang="zh-CN" href="${escape(meta.hreflang)}"><link rel="alternate" hreflang="x-default" href="${escape(meta.hreflang)}">`
+    : '';
+  const extra = `${meta.canonical ? `<link rel="canonical" href="${escape(meta.canonical)}">` : ''}${hreflangTags}${meta.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(meta.markdown)}">` : ''}<script data-page-schema type="application/ld+json">${serialize(meta.jsonLd)}</script>`;
   html = html.replace('</head>', `${extra}</head>`);
   write(route === '/404.html' ? 'dist/404.html' : `dist${route === '/' ? '' : route}/index.html`, html);
 }
 
 const confirmed = index.diaries.filter((diary) => diary.indexable !== false);
-const llms = `# 星苒鸭个人主页\n\n> ${site.description}\n\n这里介绍星苒鸭（xingranya）、公开项目、日常动态和手记。技术长文发布在独立博客。公开内容允许搜索、引用与模型训练访问，请保留作者与原文出处。\n\n## 主要入口\n\n- [首页](${site.url}/)：身份介绍与博客入口\n- [关于](${site.url}/about)：个人介绍、奖项和精选项目\n- [动态](${site.url}/says)：日常近况\n- [友链](${site.url}/friends)：朋友的站点\n- [技术博客](https://blog.xran.uk/)：技术教程与实践文章\n\n## 公开手记\n\n${confirmed.map((diary) => `- [${diary.title}](${site.url}/diaries/${diary.slug}/index.md)：${diary.summary}`).join('\n') || '暂无已确认的公开手记。'}\n\n## 索引与订阅\n\n- [网站地图](${site.url}/sitemap.xml)\n- [RSS 订阅](${site.url}/feed.xml)\n- [博客智能体目录](https://blog.xran.uk/llms.txt)\n`;
+let blogHighlights = [];
+if (fs.existsSync('src/content/pages/blog-posts.json')) {
+  try {
+    const blogPosts = JSON.parse(fs.readFileSync('src/content/pages/blog-posts.json', 'utf8'));
+    if (Array.isArray(blogPosts)) {
+      blogHighlights = blogPosts.slice(0, 6);
+    }
+  } catch {
+    // 博客快照异常时不阻断主站目录生成
+  }
+}
+const llms = [
+  '# 星苒鸭个人主页',
+  '',
+  `> ${site.description}`,
+  '',
+  '这里介绍星苒鸭（xingranya）、公开项目、日常动态、番剧墙、近况与手记。技术长文发布在独立博客。公开内容允许搜索、引用与模型训练访问，请保留作者与原文出处。',
+  '',
+  '## 主要入口',
+  '',
+  `- [首页](${site.url}/)：身份介绍与博客入口`,
+  `- [关于](${site.url}/about)：个人介绍、奖项和精选项目`,
+  `- [归档](${site.url}/archives)：按时间回看手记与双站动态`,
+  `- [手记](${site.url}/diaries)：随笔与思考记录`,
+  `- [动态](${site.url}/says)：日常近况`,
+  `- [友链](${site.url}/friends)：朋友的站点`,
+  `- [番剧墙](${site.url}/wallpapers)：追过的番剧封面、简介与年份筛选`,
+  `- [近况](${site.url}/now)：此刻专注与常用工具`,
+  '- [技术博客](https://blog.xran.uk/)：技术教程与实践文章',
+  '',
+  '## 近期博客精选',
+  '',
+  blogHighlights.length > 0
+    ? blogHighlights.map((post) => `- [${post.title}](${post.url})（${post.date}）：${post.summary}`).join('\n')
+    : '详见 https://blog.xran.uk/。',
+  '',
+  '## 公开手记',
+  '',
+  confirmed.map((diary) => `- [${diary.title}](${site.url}/diaries/${diary.slug}/index.md)：${diary.summary}`).join('\n') || '暂无已确认的公开手记。',
+  '',
+  '## 索引与订阅',
+  '',
+  `- [网站地图](${site.url}/sitemap.xml)`,
+  `- [RSS 订阅](${site.url}/feed.xml)`,
+  '- [博客 Atom 订阅](https://blog.xran.uk/atom.xml)',
+  '- [博客智能体目录](https://blog.xran.uk/llms.txt)',
+  '- [博客全文语料索引](https://blog.xran.uk/llms-full.txt)',
+  '',
+].join('\n');
 write('dist/llms.txt', llms);
-write('.ssg/indexnow-urls.json', JSON.stringify(routes.filter((route) => getPageMeta(route).robots === 'index,follow').map((route) => `${site.url}${route}`), null, 2));
+const indexnowUrls = routes
+  .filter((route) => getPageMeta(route).robots === 'index,follow')
+  .map((route) => `${site.url}${route}`);
+write('.ssg/indexnow-urls.json', `${JSON.stringify({ urls: indexnowUrls }, null, 2)}\n`);
 console.log(`[ssg] 已输出 ${routes.length} 个页面、真实 404、${confirmed.length} 篇 Markdown 和智能体目录。`);

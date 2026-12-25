@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { PageShell } from '../components/layout/PageShell';
 import { Container } from '../components/layout/Container';
 import { getAwards, getGitHubActivity, getProjects, siteConfig } from '../content';
@@ -51,6 +51,18 @@ export const About: React.FC = () => {
   const projects = useMemo(() => getProjects().slice(0, 12), []);
   const githubActivity = useMemo(() => getGitHubActivity(), []);
   const awards = useMemo(() => getAwards(), []);
+  const avatarSrc =
+    !author.avatar || author.avatar === '/avatar.webp' ? '/avatar-256.webp' : author.avatar;
+
+  useEffect(() => {
+    const href = '/fonts/chinese/quote-fonts.css';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.quoteFonts = 'true';
+    document.head.appendChild(link);
+  }, []);
 
   return (
     <PageShell>
@@ -61,8 +73,11 @@ export const About: React.FC = () => {
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 sm:gap-8 text-center md:text-left">
               <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-sakura-200 to-sakura-300/40 dark:from-sakura-400/50 dark:to-sakura-700/40 shadow-sm shrink-0">
                 <img
-                  src={author.avatar || '/avatar.webp'}
+                  src={avatarSrc}
                   alt={author.name}
+                  width={112}
+                  height={112}
+                  decoding="async"
                   className="w-full h-full rounded-full object-cover shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
                 />
               </div>

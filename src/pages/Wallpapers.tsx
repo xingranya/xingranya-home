@@ -16,6 +16,17 @@ import collection from '../content/pages/wallpapers.json';
 import chineseDescriptions from '../content/pages/anime-descriptions.zh.json';
 import { getAnimeSynopsis, searchAnime } from '../lib/anime';
 
+function toSafeCssUrl(raw: string): string {
+  try {
+    const parsed = new URL(raw, 'https://xran.uk');
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return 'none';
+    const escaped = parsed.href.replace(/["\\]/g, '\\$&');
+    return `url("${escaped}")`;
+  } catch {
+    return 'none';
+  }
+}
+
 type Anime = (typeof collection.items)[number];
 const filters = ['全部', '正在追', '已追完', '剧场版'] as const;
 type Filter = (typeof filters)[number];
@@ -391,7 +402,7 @@ export const Wallpapers: React.FC = () => {
               <div className="wall-dialog-scroll" ref={dialogRef}>
                 <div
                   className="wall-dialog-art"
-                  style={{ '--wall-cover': `url("${active.image}")` } as React.CSSProperties}
+                  style={{ '--wall-cover': toSafeCssUrl(active.image) } as React.CSSProperties}
                 >
                   <Poster key={active.id} item={active} preview />
                 </div>

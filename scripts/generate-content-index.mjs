@@ -156,6 +156,113 @@ function getSnapshotTime(items) {
   return new Date(latestContentTime).toISOString();
 }
 
+function stripInlineMarkdown(text) {
+  return text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/(^|[\s(（])\*([^*]+)\*/g, '$1$2')
+    .replace(/~~([^~]+)~~/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[*`>#]/g, '')
+    .replace(/\s*-{3,}\s*/g, ' ')
+    .replace(/\s+([，。！？；：、,.!?;:）])/g, '$1')
+    .replace(/([（])\s+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncateCleanly(text, maxLen = 120) {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLen) {
+    return normalized.replace(/[:：]\s*$/, '。').replace(/。。+/g, '。');
+  }
+  const window = normalized.slice(0, maxLen + 1);
+  // 优先在句末标点处收尾，不留半截词与省略号
+  const sentenceEnds = Array.from(window.matchAll(/[。！？；]/g)).map((m) => m.index ?? -1);
+  const lastSentenceEnd = sentenceEnds.filter((idx) => idx >= 40 && idx < maxLen).at(-1);
+  if (lastSentenceEnd !== undefined) {
+    return window.slice(0, lastSentenceEnd + 1).trim();
+  }
+  // 其次在分句标点处收尾
+  const clauseEnds = Array.from(window.matchAll(/[，、,:：]/g)).map((m) => m.index ?? -1);
+  const lastClauseEnd = clauseEnds.filter((idx) => idx >= 45 && idx < maxLen).at(-1);
+  if (lastClauseEnd !== undefined) {
+    return `${window.slice(0, lastClauseEnd).replace(/[，、,:：\s]+$/, '')}…`;
+  }
+  // 避免截断英文单词
+  const lastSpace = window.lastIndexOf(' ', maxLen - 1);
+  if (lastSpace >= 50 && /[A-Za-z0-9]/.test(normalized[maxLen] || '')) {
+    return `${window.slice(0, lastSpace).trim()}…`;
+  }
+  return `${normalized.slice(0, maxLen).replace(/[，、,:：\s]+$/, '')}…`;
+}
+
+function extractBlogSummary(description, content) {
+  if (typeof description === 'string' && description.trim()) {
+    return truncateCleanly(stripInlineMarkdown(description), 120);
+  }
+  const withoutBlocks = content
+    .replace(/<!--[\s\S]*?-->/g, '\n')
+    .replace(/```[\s\S]*?```/g, '\n__SUMMARY_BREAK__\n')
+    .replace(/~~~[\s\S]*?~~~/g, '\n__SUMMARY_BREAK__\n')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '\n');
+
+  const lines = withoutBlocks.split('\n');
+  const paragraphs = [];
+  const fallbackListItems = [];
+  let sawBreak = false;
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (line === '__SUMMARY_BREAK__') {
+      sawBreak = true;
+      continue;
+    }
+    // 跳过分隔线、标题行与表格行，防止摘要混入 `--- 根因结论` 等结构碎片
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) {
+      sawBreak = true;
+      continue;
+    }
+    if (/^#{1,6}\s+/.test(line)) {
+      sawBreak = true;
+      continue;
+    }
+    if (/^\|.*\|$/.test(line)) {
+      sawBreak = true;
+      continue;
+    }
+    if (/^([-*+]|\d+[.)])\s+/.test(line)) {
+      sawBreak = true;
+      const cleanedItem = stripInlineMarkdown(line.replace(/^([-*+]|\d+[.)])\s+/, ''));
+      if (cleanedItem.length >= 6) fallbackListItems.push(cleanedItem);
+      continue;
+    }
+    const cleanedLine = stripInlineMarkdown(line.replace(/^>\s?/, ''));
+    if (!cleanedLine) continue;
+    // 代码块/列表后若前一句以冒号悬空结尾，先把前一句冒号收口为句号，避免语义断裂
+    if (sawBreak && paragraphs.length > 0) {
+      const prev = paragraphs[paragraphs.length - 1];
+      if (/[:：]$/.test(prev)) {
+        paragraphs[paragraphs.length - 1] = `${prev.replace(/[:：]\s*$/, '')}。`;
+      }
+    }
+    sawBreak = false;
+    paragraphs.push(cleanedLine);
+    if (paragraphs.join(' ').length >= 160) break;
+  }
+
+  const normalizedParagraphs = paragraphs.map((p) => p.replace(/[:：]\s*$/, '。'));
+  let candidate = normalizedParagraphs.join(' ').trim();
+  if (candidate.length < 24 && fallbackListItems.length > 0) {
+    candidate = [candidate, ...fallbackListItems.slice(0, 3)].filter(Boolean).join('；');
+  }
+  return truncateCleanly(candidate, 120);
+}
+
 function syncBlogPostsSnapshot() {
   if (!fs.existsSync(SIBLING_BLOG_POSTS_DIR)) {
     if (!fs.existsSync(BLOG_POSTS_OUT)) {
@@ -185,15 +292,7 @@ function syncBlogPostsSnapshot() {
         : typeof data.tags === 'string' && data.tags.trim()
           ? [data.tags.trim()]
           : [];
-      const plainSummary = typeof data.description === 'string' && data.description.trim()
-        ? data.description.trim()
-        : content
-            .replace(/```[\s\S]*?```/g, ' ')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/[#*`_[\]()>]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .slice(0, 110);
+      const plainSummary = extractBlogSummary(data.description, content);
       const routeSlug = typeof data.slug === 'string' && data.slug.trim() ? data.slug.trim() : slug;
       const url = `https://blog.xran.uk/${encodeURIComponent(routeSlug)}/`;
 
@@ -223,6 +322,27 @@ function syncBlogPostsSnapshot() {
   fs.mkdirSync(path.dirname(BLOG_POSTS_OUT), { recursive: true });
   fs.writeFileSync(BLOG_POSTS_OUT, JSON.stringify(items, null, 2) + '\n', 'utf-8');
   return items.length;
+}
+
+function listPublicFileRoutes(publicDir) {
+  if (!fs.existsSync(publicDir)) return [];
+  const results = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue;
+      const fullPath = path.join(dir, entry.name);
+      const rel = path.relative(publicDir, fullPath).split(path.sep).join('/');
+      // fonts/ 由 middleware.js 的 isAsset 前缀规则统一放行，避免清单膨胀
+      if (entry.isDirectory()) {
+        if (rel === 'fonts') continue;
+        walk(fullPath);
+      } else if (entry.isFile()) {
+        results.push(`/${rel}`);
+      }
+    }
+  };
+  walk(publicDir);
+  return results;
 }
 
 function main() {
@@ -258,6 +378,7 @@ function main() {
 
   fs.writeFileSync(path.join(OUT_DIR, 'content-loaders.ts'), loaders, 'utf-8');
 
+  const hasNowPage = fs.existsSync(path.resolve('src/pages/Now.tsx'));
   const validPageRoutes = [
     '/',
     '/about',
@@ -266,36 +387,18 @@ function main() {
     '/says',
     '/friends',
     '/wallpapers',
+    ...(hasNowPage ? ['/now'] : []),
     '/sitemap',
     ...diaries.map((diary) => `/diaries/${diary.slug}`),
   ];
   const validFileRoutes = [
-    '/CNAME',
-    '/a880405d3f67849b04790589843a2b32.txt',
-    '/android-chrome-192x192.png',
-    '/android-chrome-512x512.png',
-    '/apple-touch-icon.png',
-    '/avatar-160.webp',
-    '/avatar-256.webp',
-    '/avatar.jpg',
-    '/avatar.png',
-    '/avatar.webp',
-    '/favicon-16x16.png',
-    '/favicon-32x32.png',
-    '/favicon.ico',
-    '/favicon.svg',
-    '/icons/coolapk.png',
-    '/feed.xml',
-    '/indexnow-urls.json',
-    '/licenses/tyx-signature-MIT.txt',
-    '/llms.txt',
-    '/robots.txt',
-    '/rss.xml',
-    '/site.webmanifest',
-    '/sitemap.xml',
-    ...diaries.map((diary) => `/content/diaries/${diary.slug}.json`),
-    ...diaries.filter((diary) => !diary.draft && diary.indexable !== false).map((diary) => `/diaries/${diary.slug}/index.md`),
-  ];
+    ...new Set([
+      ...listPublicFileRoutes(path.resolve('public')),
+      '/llms.txt',
+      ...diaries.map((diary) => `/content/diaries/${diary.slug}.json`),
+      ...diaries.filter((diary) => !diary.draft && diary.indexable !== false).map((diary) => `/diaries/${diary.slug}/index.md`),
+    ]),
+  ].sort();
   fs.writeFileSync(
     path.join(OUT_DIR, 'valid-routes.js'),
     `// AUTO-GENERATED by scripts/generate-content-index.mjs — do not edit by hand.\nexport const validPageRoutes = ${JSON.stringify(validPageRoutes, null, 2)};\nexport const validFileRoutes = ${JSON.stringify(validFileRoutes, null, 2)};\n`,

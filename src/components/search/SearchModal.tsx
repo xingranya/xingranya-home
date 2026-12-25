@@ -9,6 +9,7 @@ import {
   FolderGit2,
   MessageSquareQuote,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { Link } from 'wouter';
@@ -90,7 +91,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onOpenChange }) 
         >
           <Dialog.Title className="sr-only">全站与博客聚合搜索</Dialog.Title>
           <Dialog.Description className="sr-only">
-            一键检索星苒鸭个人主页的手记、项目、120 部番剧、动态，以及 blog.xran.uk 的全部技术长文。
+            一键检索星苒鸭个人主页的手记、项目、{counts.anime} 部番剧、动态，以及 blog.xran.uk 的全部技术长文。
           </Dialog.Description>
 
           {/* 搜索输入框 */}
@@ -101,7 +102,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onOpenChange }) 
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="全站与博客聚合搜索"
-              placeholder="搜博客文章、精选项目、120 部番剧、手记或说说…"
+              placeholder={`搜博客文章、精选项目、${counts.anime} 部番剧、手记或说说…`}
               className="w-full bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-sans"
               autoFocus
             />
@@ -150,6 +151,30 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onOpenChange }) 
             className="max-h-[min(56svh,400px)] overflow-y-auto p-2 divide-y divide-slate-100 dark:divide-slate-800/40"
             aria-live="polite"
           >
+            {!query.trim() && scope === 'all' && (
+              <Link
+                href="/now"
+                onClick={closeAndReset}
+                className="home-search-result group flex items-center justify-between p-3 rounded hover:bg-[var(--sakura-wash)] focus-visible:bg-[var(--sakura-wash)] cursor-pointer transition-colors"
+              >
+                <div className="flex items-center space-x-3 min-w-0 pr-2">
+                  <div className="p-1.5 rounded-sm bg-[var(--sakura-wash)] text-sakura-700 dark:text-[var(--sakura-accent)] shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-serif text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-sakura-700 dark:group-hover:text-[var(--sakura-accent)] transition-colors">
+                        近况与常用工具
+                      </span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-xs bg-slate-200/60 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                        快捷入口
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-sakura-700 dark:group-hover:text-[var(--sakura-accent)] transition-all shrink-0" />
+              </Link>
+            )}
             {results.length === 0 ? (
               <div className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs font-mono">
                 没有找到匹配内容，换个关键词或切换上方分类试试。

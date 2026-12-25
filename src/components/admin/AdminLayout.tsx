@@ -484,9 +484,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </button>
 
             <img
-              src={siteConfig.author.avatar}
+              src={!siteConfig.author.avatar || siteConfig.author.avatar === '/avatar.webp' ? '/avatar-256.webp' : siteConfig.author.avatar}
               alt={siteConfig.author.name}
               title={siteConfig.author.name}
+              width={28}
+              height={28}
+              decoding="async"
               className="w-7 h-7 rounded-full border border-[var(--admin-border)] object-cover ml-0.5"
             />
           </div>

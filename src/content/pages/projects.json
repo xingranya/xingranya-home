@@ -102,7 +102,7 @@
     "name": "SPlayer-Next",
     "desc": "跨平台桌面播放器。修复 macOS 灵动岛刘海对齐，已合入上游。",
     "url": "https://github.com/xingranya/SPlayer-Next",
-    "homepage": "http://splayer-next.imsyy.top/",
+    "homepage": "https://splayer-next.imsyy.top/",
     "language": "TypeScript",
     "stars": 1,
     "role": "contributor",

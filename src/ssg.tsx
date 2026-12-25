@@ -13,6 +13,7 @@ import { Wallpapers } from './pages/Wallpapers';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { Says } from './pages/Says';
+import { Now } from './pages/Now';
 import { Sitemap } from './pages/Sitemap';
 import { setContentSnapshot, type ContentSnapshot } from './content';
 export { getPageMeta } from './lib/seo';
@@ -21,6 +22,7 @@ const STATIC_SECTIONS = [
   { paths: ['/archives', '/timeline', '/archive'], list: Archives },
   { paths: ['/diaries', '/journal', '/shouji'], list: Diaries, detail: DiaryDetail },
   { paths: ['/says', '/record'], list: Says },
+  { paths: ['/now'], list: Now },
   { paths: ['/friends', '/friend'], list: Friends },
   { paths: ['/wallpapers'], list: Wallpapers },
   { paths: ['/sitemap'], list: Sitemap },

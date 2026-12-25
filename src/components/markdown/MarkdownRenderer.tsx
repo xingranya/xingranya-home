@@ -54,26 +54,67 @@ function renderKatexMath(math: string, displayMode: boolean = false): string {
   }
 }
 
+function sanitizeUrl(raw: string, allowDataImage = false): string | null {
+  const cleaned = Array.from(raw.trim())
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code > 0x1f && code !== 0x7f;
+    })
+    .join('');
+  if (!cleaned) return null;
+
+  // 允许站内相对路径与锚点，拒绝协议相对地址 //evil.com
+  if (
+    (cleaned.startsWith('/') && !cleaned.startsWith('//')) ||
+    cleaned.startsWith('./') ||
+    cleaned.startsWith('../') ||
+    cleaned.startsWith('#') ||
+    cleaned.startsWith('?')
+  ) {
+    return cleaned;
+  }
+
+  if (allowDataImage && /^data:image\/(?:png|jpeg|jpg|gif|webp|avif);base64,/i.test(cleaned)) {
+    return cleaned;
+  }
+
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return cleaned;
+    }
+    if (!allowDataImage && parsed.protocol === 'mailto:') {
+      return cleaned;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 // 独立的图片渲染组件，带错误兜底、点击放大与柔和相框
 const MarkdownImage: React.FC<{ src: string; alt?: string; title?: string }> = ({
   src,
   alt,
   title,
 }) => {
+  const safeSrc = sanitizeUrl(src, true);
   const [loadError, setLoadError] = useState(false);
   const [showLightbox, setShowLightbox] = useState(false);
+  const hasError = loadError || !safeSrc;
 
   return (
     <>
       <figure className="my-6 flex flex-col items-center justify-center">
         <div className="relative overflow-hidden rounded-sm border border-slate-200/80 dark:border-slate-800/80 bg-slate-100/50 dark:bg-slate-900/50 shadow-2xs max-w-full">
-          {!loadError ? (
+          {!hasError ? (
             <img
-              src={src}
+              src={safeSrc}
               alt={alt || ''}
               title={title || alt || '点击放大查看'}
               className="max-w-full h-auto object-contain block mx-auto transition-transform duration-300 hover:scale-[1.01] cursor-zoom-in"
               loading="lazy"
+              decoding="async"
               onClick={() => setShowLightbox(true)}
               onError={() => setLoadError(true)}
             />
@@ -91,9 +132,9 @@ const MarkdownImage: React.FC<{ src: string; alt?: string; title?: string }> = (
         )}
       </figure>
 
-      {showLightbox && !loadError && (
+      {showLightbox && !hasError && (
         <MediaLightbox
-          images={[{ url: src, alt: alt || title }]}
+          images={[{ url: safeSrc, alt: alt || title }]}
           index={0}
           onClose={() => setShowLightbox(false)}
           onChange={() => {}}
@@ -337,15 +378,18 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
       // 7. 链接 [text](url)
       const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
-        const linkUrl = linkMatch[2];
-        const isExternal = linkUrl.startsWith('http://') || linkUrl.startsWith('https://');
+        const safeHref = sanitizeUrl(linkMatch[2], false);
+        if (!safeHref) {
+          return <span key={index}>{linkMatch[1]}</span>;
+        }
+        const isExternal = safeHref.startsWith('http://') || safeHref.startsWith('https://');
         return (
           <a
             key={index}
-            href={linkUrl}
+            href={safeHref}
             target={isExternal ? '_blank' : '_self'}
             rel={isExternal ? 'noopener noreferrer' : undefined}
-            className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 underline underline-offset-4 decoration-blue-300/60 dark:decoration-blue-700/60 transition-colors font-medium"
+            className="text-sakura-700 dark:text-sakura-300 hover:text-sakura-800 dark:hover:text-sakura-200 underline underline-offset-4 decoration-sakura-300/70 dark:decoration-sakura-500/50 transition-colors font-medium"
           >
             {linkMatch[1]}
           </a>

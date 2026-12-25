@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/feed.xsl"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>星苒鸭</title>
@@ -7,8 +8,8 @@
     <language>zh-CN</language>
     <lastBuildDate>Sat, 19 Sep 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://xran.uk/feed.xml" rel="self" type="application/rss+xml" />
-    <managingEditor>星苒鸭</managingEditor>
-    <webMaster>星苒鸭</webMaster>
+    <managingEditor>xingranya@outlook.jp (星苒鸭)</managingEditor>
+    <webMaster>xingranya@outlook.jp (星苒鸭)</webMaster>
     <item>
       <title><![CDATA[爱与记忆]]></title>
       <link>https://xran.uk/diaries/2026-09-19-love-and-memory</link>

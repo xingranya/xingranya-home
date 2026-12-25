@@ -9,12 +9,19 @@ import { siteConfig } from '../../content';
 export const RecordCard: React.FC<{
   record: RecordItem;
 }> = ({ record }) => {
+  const avatarSrc =
+    !siteConfig.author.avatar || siteConfig.author.avatar === '/avatar.webp'
+      ? '/avatar-256.webp'
+      : siteConfig.author.avatar;
   return (
     <article className="paper-card p-3.5 sm:p-4">
       <div className="flex gap-3">
         <img
-          src={siteConfig.author.avatar}
+          src={avatarSrc}
           alt={`${siteConfig.author.name} 的头像`}
+          width={40}
+          height={40}
+          decoding="async"
           className="mt-0.5 h-9 w-9 shrink-0 rounded-md border border-[var(--border-paper)] object-cover sm:h-10 sm:w-10"
         />
         <div className="min-w-0 flex-1">

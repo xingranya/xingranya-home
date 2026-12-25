@@ -564,7 +564,7 @@ export const AdminEditor: React.FC<AdminEditorProps> = ({
           {/* Zen 沉浸专注模式切换 */}
           <button
             onClick={() => setZenMode(!zenMode)}
-            className={`admin-icon-btn !w-8 !h-8 ${zenMode ? '!bg-indigo-50 dark:!bg-indigo-950 !text-indigo-600' : ''}`}
+            className={`admin-icon-btn !w-8 !h-8 ${zenMode ? '!bg-sakura-50 dark:!bg-sakura-950/60 !text-sakura-700 dark:!text-sakura-200' : ''}`}
             title={zenMode ? '退出沉浸模式 (ESC)' : '进入全屏纯净沉浸专注模式'}
           >
             {zenMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -688,7 +688,7 @@ export const AdminEditor: React.FC<AdminEditorProps> = ({
             <LinkIcon className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={() => insertText('![', '](https://images.unsplash.com/photo-1579783900882-c0d3dad7b119)', '图片描述')}
+            onClick={() => insertText('![', '](https://)', '图片描述')}
             className="p-1.5 rounded hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
             title="图片"
           >
@@ -779,7 +779,7 @@ export const AdminEditor: React.FC<AdminEditorProps> = ({
                       insertText('> [!IMPORTANT]\n> 这里是重要须知。\n');
                       setCalloutMenuOpen(false);
                     }}
-                    className="px-2.5 py-1 text-left text-xs text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 rounded"
+                    className="px-2.5 py-1 text-left text-xs text-sakura-700 dark:text-sakura-300 hover:bg-sakura-50 dark:hover:bg-sakura-950/60 rounded"
                   >
                     Important (重要)
                   </button>

@@ -7,10 +7,36 @@ import type { FriendItem } from '../types';
 
 import { TechBadge } from '../components/friends/TechBadge';
 
+async function copyTextWithFallback(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // 剪贴板 API 不可用或被浏览器拒绝，继续走降级方案
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', 'true');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export const Friends: React.FC = () => {
   const [query, setQuery] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedTemplate, setCopiedTemplate] = useState(false);
+  const [copyError, setCopyError] = useState('');
   const allFriends = useMemo(() => getAllFriends(), []);
 
   const filteredFriends = useMemo(() => {
@@ -36,19 +62,29 @@ export const Friends: React.FC = () => {
 
   const email = siteConfig.author.email || 'xingranya@outlook.jp';
 
-  const handleCopyEmail = (e: React.MouseEvent) => {
+  const handleCopyEmail = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard.writeText(email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
+    const ok = await copyTextWithFallback(email);
+    if (ok) {
+      setCopyError('');
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } else {
+      setCopyError(`自动复制失败，请手动复制邮箱：${email}`);
+    }
   };
 
-  const handleCopyTemplate = () => {
+  const handleCopyTemplate = async () => {
     const tpl = `名称：${templateName}\n简介：${templateDesc}\n链接：${templateUrl}\n头像：${templateAvatar}`;
-    navigator.clipboard.writeText(tpl);
-    setCopiedTemplate(true);
-    setTimeout(() => setCopiedTemplate(false), 2000);
+    const ok = await copyTextWithFallback(tpl);
+    if (ok) {
+      setCopyError('');
+      setCopiedTemplate(true);
+      window.setTimeout(() => setCopiedTemplate(false), 2000);
+    } else {
+      setCopyError('自动复制失败，请手动选中下方模板内容复制。');
+    }
   };
 
   return (
@@ -162,6 +198,11 @@ export const Friends: React.FC = () => {
             <div>链接：{templateUrl}</div>
             <div>头像：{templateAvatar}</div>
           </div>
+          {copyError && (
+            <p role="status" className="text-xs text-sakura-700 dark:text-[var(--sakura-accent)] font-sans">
+              {copyError}
+            </p>
+          )}
         </section>
       </Container>
     </PageShell>
@@ -184,7 +225,10 @@ const FriendCard: React.FC<{ friend: FriendItem }> = ({ friend }) => {
         {friend.avatar && !imgError ? (
           <img
             src={friend.avatar}
-            alt={friend.name}
+            alt={`${friend.name} 头像`}
+            width={40}
+            height={40}
+            decoding="async"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover"
             loading="lazy"
@@ -197,9 +241,9 @@ const FriendCard: React.FC<{ friend: FriendItem }> = ({ friend }) => {
       {/* 右侧主体 */}
       <div className="flex-1 min-w-0 flex flex-col justify-between space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-sans text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-slate-950 dark:group-hover:text-white transition-colors truncate">
+          <h2 className="font-sans text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-slate-950 dark:group-hover:text-white transition-colors truncate">
             {friend.name}
-          </h3>
+          </h2>
 
           {/* 右侧技术栈与部署方式图标 */}
           <div

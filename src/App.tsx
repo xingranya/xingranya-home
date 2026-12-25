@@ -6,6 +6,7 @@ import { AmbientBackground } from './components/layout/AmbientBackground';
 import { siteConfig } from './content';
 import { applyPageMeta } from './lib/seo';
 import { Home } from './pages/Home';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { ExternalLinkModal } from './components/ui/ExternalLinkModal';
 
 // 非首页路由和本地后台按需加载；静态构建使用独立的同步入口输出正文。
@@ -13,6 +14,7 @@ const Archives = lazy(() => import('./pages/Archives').then((module) => ({ defau
 const Diaries = lazy(() => import('./pages/Diaries').then((module) => ({ default: module.Diaries })));
 const DiaryDetail = lazy(() => import('./pages/DiaryDetail').then((module) => ({ default: module.DiaryDetail })));
 const Says = lazy(() => import('./pages/Says').then((module) => ({ default: module.Says })));
+const Now = lazy(() => import('./pages/Now').then((module) => ({ default: module.Now })));
 const Friends = lazy(() => import('./pages/Friends').then((module) => ({ default: module.Friends })));
 const Wallpapers = lazy(() => import('./pages/Wallpapers').then((module) => ({ default: module.Wallpapers })));
 const Sitemap = lazy(() => import('./pages/Sitemap').then((module) => ({ default: module.Sitemap })));
@@ -32,6 +34,7 @@ const SECTIONS: Section[] = [
   { label: '归档', paths: ['/archives', '/timeline', '/archive'], list: Archives },
   { label: '手记', paths: ['/diaries', '/journal', '/shouji'], list: Diaries, detail: DiaryDetail },
   { label: '说说', paths: ['/says', '/record'], list: Says },
+  { label: '近况', paths: ['/now'], list: Now },
   { label: '友链', paths: ['/friends', '/friend'], list: Friends },
   { label: '番剧墙', paths: ['/wallpapers'], list: Wallpapers },
   { label: '站点地图', paths: ['/sitemap'], list: Sitemap },
@@ -72,12 +75,14 @@ export const App: React.FC = () => {
   // 后台独立路由体系：完全脱离前台 Header、Footer 与背景特效
   if (isAdminRoute) {
     return (
-      <Suspense fallback={<RouteFallback />}>
-        <Switch>
-          <Route path="/admin" component={Admin} />
-          <Route path="/admin/:rest*" component={Admin} />
-        </Switch>
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense fallback={<RouteFallback />}>
+          <Switch>
+            <Route path="/admin" component={Admin} />
+            <Route path="/admin/:rest*" component={Admin} />
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
     );
   }
 
@@ -151,25 +156,27 @@ export const App: React.FC = () => {
     >
       <AmbientBackground />
       <Header />
-      <div className="flex-1 flex flex-col min-h-0">
-        <Suspense fallback={<RouteFallback />}>
-          <Switch>
-            <Route path="/" component={Home} />
-            {SECTIONS.map((section) => (
-              <React.Fragment key={section.label}>
-                {section.paths.map((path) => (
-                  <React.Fragment key={path}>
-                    <Route path={path} component={section.list} />
-                    {section.detail && (
-                      <Route path={`${path}/:slug`} component={section.detail} />
-                    )}
-                  </React.Fragment>
-                ))}
-              </React.Fragment>
-            ))}
-            <Route component={NotFound} />
-          </Switch>
-        </Suspense>
+      <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col min-h-0 outline-none">
+        <ErrorBoundary>
+          <Suspense fallback={<RouteFallback />}>
+            <Switch>
+              <Route path="/" component={Home} />
+              {SECTIONS.map((section) => (
+                <React.Fragment key={section.label}>
+                  {section.paths.map((path) => (
+                    <React.Fragment key={path}>
+                      <Route path={path} component={section.list} />
+                      {section.detail && (
+                        <Route path={`${path}/:slug`} component={section.detail} />
+                      )}
+                    </React.Fragment>
+                  ))}
+                </React.Fragment>
+              ))}
+              <Route component={NotFound} />
+            </Switch>
+          </Suspense>
+        </ErrorBoundary>
       </div>
       <Footer />
 

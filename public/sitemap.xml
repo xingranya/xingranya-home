@@ -2,27 +2,39 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://xran.uk/</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/about</loc>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/archives</loc>
+    <lastmod>2026-11-09</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/diaries</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/says</loc>
+    <lastmod>2026-09-19</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/friends</loc>
+    <lastmod>2026-11-09</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/wallpapers</loc>
+    <lastmod>2026-11-17</lastmod>
+  </url>
+  <url>
+    <loc>https://xran.uk/now</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/sitemap</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://xran.uk/diaries/2026-09-19-love-and-memory</loc>

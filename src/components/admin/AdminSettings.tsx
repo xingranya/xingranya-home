@@ -19,11 +19,14 @@ import {
   Upload,
   HardDrive,
   Check,
+  Award,
   Sparkles,
   Layers,
 } from 'lucide-react';
 import { useAdminStore, type AdminPreferences } from '../../hooks/useAdminStore';
 import { useToast } from './AdminToast';
+import { AdminAwardsPanel } from './AdminAwardsPanel';
+import { AdminNowPanel } from './AdminNowPanel';
 import type { SiteConfig, SocialLink, NavLinkItem, FooterNavColumn, TechStackCategory } from '../../types';
 
 type SettingsTab =
@@ -31,6 +34,8 @@ type SettingsTab =
   | 'author'
   | 'home'
   | 'about'
+  | 'awards'
+  | 'now'
   | 'friends'
   | 'pages'
   | 'header'
@@ -108,7 +113,7 @@ export const AdminSettings: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cot-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `xran-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     success('全站数据备份文件已成功导出！');
@@ -150,6 +155,8 @@ export const AdminSettings: React.FC = () => {
     { id: 'author', label: '站长与社交', icon: User },
     { id: 'home', label: '首页与Hero', icon: Home },
     { id: 'about', label: '关于页定制', icon: Compass },
+    { id: 'awards', label: '荣誉奖项', icon: Award },
+    { id: 'now', label: '近况与工具', icon: Sparkles },
     { id: 'friends', label: '友链页定制', icon: Users },
     { id: 'pages', label: '各页面标语', icon: FileText },
     { id: 'header', label: '导航栏定制', icon: Layout },
@@ -194,7 +201,7 @@ export const AdminSettings: React.FC = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                 isActive
-                  ? 'bg-sakura-500 text-white shadow-sm'
+                  ? 'bg-sakura-700 text-white dark:bg-[var(--sakura-wash)] dark:text-[var(--sakura-accent)] shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
@@ -213,7 +220,7 @@ export const AdminSettings: React.FC = () => {
             <div className="admin-card-header">
               <h3>
                 <Globe className="w-4 h-4 text-sakura-500" />
-                <span>站点基础信息与 SEO / 分析配置</span>
+                <span>站点基础信息与 SEO 配置</span>
               </h3>
             </div>
 
@@ -238,7 +245,7 @@ export const AdminSettings: React.FC = () => {
                     value={configForm.subtitle}
                     onChange={(e) => setConfigForm({ ...configForm, subtitle: e.target.value })}
                     className="admin-input"
-                    placeholder="心中有景,花香满径"
+                    placeholder="把复杂问题拆简单，把简单方案做扎实。"
                   />
                 </div>
               </div>
@@ -296,64 +303,6 @@ export const AdminSettings: React.FC = () => {
                   className="admin-input"
                   placeholder="星苒鸭, 全栈开发, Java, Vue3"
                 />
-              </div>
-
-              {/* 第三方分析统计 */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                <h4 className="font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-violet-500" />
-                  <span>第三方统计分析追踪 ID</span>
-                </h4>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="admin-input-group">
-                    <label className="admin-label">Google Tag Manager ID</label>
-                    <input
-                      type="text"
-                      value={configForm.analytics?.gtmId || ''}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          analytics: { ...configForm.analytics, gtmId: e.target.value },
-                        })
-                      }
-                      className="admin-input font-mono"
-                      placeholder="GTM-XXXXXXX"
-                    />
-                  </div>
-
-                  <div className="admin-input-group">
-                    <label className="admin-label">Google Analytics (GA4) ID</label>
-                    <input
-                      type="text"
-                      value={configForm.analytics?.gaId || ''}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          analytics: { ...configForm.analytics, gaId: e.target.value },
-                        })
-                      }
-                      className="admin-input font-mono"
-                      placeholder="G-XXXXXXXXXX"
-                    />
-                  </div>
-
-                  <div className="admin-input-group">
-                    <label className="admin-label">Microsoft Clarity ID</label>
-                    <input
-                      type="text"
-                      value={configForm.analytics?.clarityId || ''}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          analytics: { ...configForm.analytics, clarityId: e.target.value },
-                        })
-                      }
-                      className="admin-input font-mono"
-                      placeholder=""
-                    />
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -726,7 +675,7 @@ export const AdminSettings: React.FC = () => {
                       })
                     }
                     className="admin-input"
-                    placeholder="心中有景,花香满径"
+                    placeholder="把复杂问题拆简单，把简单方案做扎实。"
                   />
                 </div>
 
@@ -766,162 +715,6 @@ export const AdminSettings: React.FC = () => {
                     />
                     <span>显示底部社交平台图标矩阵</span>
                   </label>
-                </div>
-              </div>
-            </div>
-
-            {/* 首页分栏流控制 */}
-            <div className="admin-card">
-              <div className="admin-card-header">
-                <h3>
-                  <Layout className="w-4 h-4 text-sakura-500" />
-                  <span>首页双栏内容流参数</span>
-                </h3>
-              </div>
-
-              <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div className="space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">
-                    最新文章专区 (左栏 8/12)
-                  </div>
-                  <div className="admin-input-group">
-                    <label className="admin-label">栏目标题</label>
-                    <input
-                      type="text"
-                      value={configForm.home?.sections?.postsTitle || '最新文章'}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          home: {
-                            ...configForm.home,
-                            sections: {
-                              ...configForm.home?.sections,
-                              postsTitle: e.target.value,
-                            },
-                          },
-                        })
-                      }
-                      className="admin-input"
-                    />
-                  </div>
-                  <div className="admin-input-group">
-                    <label className="admin-label">展示数量 (默认 6 篇)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={18}
-                      value={configForm.home?.sections?.postsLimit || 6}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          home: {
-                            ...configForm.home,
-                            sections: {
-                              ...configForm.home?.sections,
-                              postsLimit: Number(e.target.value),
-                            },
-                          },
-                        })
-                      }
-                      className="admin-input font-mono"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">
-                    近期手记 (右栏上半 4/12)
-                  </div>
-                  <div className="admin-input-group">
-                    <label className="admin-label">栏目标题</label>
-                    <input
-                      type="text"
-                      value={configForm.home?.sections?.diariesTitle || '近期手记'}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          home: {
-                            ...configForm.home,
-                            sections: {
-                              ...configForm.home?.sections,
-                              diariesTitle: e.target.value,
-                            },
-                          },
-                        })
-                      }
-                      className="admin-input"
-                    />
-                  </div>
-                  <div className="admin-input-group">
-                    <label className="admin-label">展示数量 (默认 4 条)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={10}
-                      value={configForm.home?.sections?.diariesLimit || 4}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          home: {
-                            ...configForm.home,
-                            sections: {
-                              ...configForm.home?.sections,
-                              diariesLimit: Number(e.target.value),
-                            },
-                          },
-                        })
-                      }
-                      className="admin-input font-mono"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">
-                    即时动态 (右栏下半 4/12)
-                  </div>
-                  <div className="admin-input-group">
-                    <label className="admin-label">栏目标题</label>
-                    <input
-                      type="text"
-                      value={configForm.home?.sections?.saysTitle || '即时动态'}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          home: {
-                            ...configForm.home,
-                            sections: {
-                              ...configForm.home?.sections,
-                              saysTitle: e.target.value,
-                            },
-                          },
-                        })
-                      }
-                      className="admin-input"
-                    />
-                  </div>
-                  <div className="admin-input-group">
-                    <label className="admin-label">展示数量 (默认 3 条)</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={10}
-                      value={configForm.home?.sections?.saysLimit || 3}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          home: {
-                            ...configForm.home,
-                            sections: {
-                              ...configForm.home?.sections,
-                              saysLimit: Number(e.target.value),
-                            },
-                          },
-                        })
-                      }
-                      className="admin-input font-mono"
-                    />
-                  </div>
                 </div>
               </div>
             </div>
@@ -1172,6 +965,12 @@ export const AdminSettings: React.FC = () => {
           </div>
         )}
 
+        {/* ================= 荣誉奖项（awards.json） ================= */}
+        {activeTab === 'awards' && <AdminAwardsPanel />}
+
+        {/* ================= 近况与常用工具（now.json） ================= */}
+        {activeTab === 'now' && <AdminNowPanel />}
+
         {/* ================= 5. 友链页面定制 ================= */}
         {activeTab === 'friends' && (
           <div className="admin-card">
@@ -1346,46 +1145,6 @@ export const AdminSettings: React.FC = () => {
         {/* ================= 6. 各前台独立页面文案定制 ================= */}
         {activeTab === 'pages' && (
           <div className="space-y-6">
-            {/* 文稿归档页 */}
-            <div className="admin-card">
-              <div className="admin-card-header">
-                <h3>
-                  <FileText className="w-4 h-4 text-sakura-500" />
-                  <span>文稿归档页面 (Posts Page) 文案</span>
-                </h3>
-              </div>
-              <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="admin-input-group">
-                  <label className="admin-label">页面大标题</label>
-                  <input
-                    type="text"
-                    value={configForm.postsPage?.title || '文稿归档'}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        postsPage: { ...configForm.postsPage, title: e.target.value },
-                      })
-                    }
-                    className="admin-input"
-                  />
-                </div>
-                <div className="admin-input-group">
-                  <label className="admin-label">页面副标题与导语</label>
-                  <input
-                    type="text"
-                    value={configForm.postsPage?.subtitle || '探索技术本质，记录思考与实践的轨迹。'}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        postsPage: { ...configForm.postsPage, subtitle: e.target.value },
-                      })
-                    }
-                    className="admin-input"
-                  />
-                </div>
-              </div>
-            </div>
-
             {/* 心境手记页 */}
             <div className="admin-card">
               <div className="admin-card-header">
@@ -1818,7 +1577,7 @@ export const AdminSettings: React.FC = () => {
                     })
                   }
                   className="admin-input"
-                  placeholder="心中有景,花香满径"
+                  placeholder="热爱代码 · 持续折腾 · 享受创造"
                 />
               </div>
 
@@ -2190,7 +1949,7 @@ export const AdminSettings: React.FC = () => {
 
       {/* 浮动未保存保存栏 */}
       {isDirty && (
-        <div className="fixed bottom-6 right-6 z-40 bg-sakura-600 text-white px-5 py-2.5 rounded-2xl shadow-2xl border border-sakura-400 flex items-center gap-4 text-xs animate-in fade-in slide-in-from-bottom-2">
+        <div className="fixed bottom-6 right-6 z-40 bg-sakura-700 text-white px-5 py-2.5 rounded-2xl shadow-2xl border border-sakura-400 flex items-center gap-4 text-xs animate-in fade-in slide-in-from-bottom-2">
           <div className="flex items-center gap-2 font-medium">
             <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
             <span>检测到有尚未保存的配置更改</span>

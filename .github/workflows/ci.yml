@@ -43,3 +43,13 @@ jobs:
 
       - name: Production build (CSR + SSG)
         run: pnpm build
+
+      - name: Verify wallpapers snapshot and routes
+        run: |
+          if [ -f scripts/check-wallpapers.mjs ]; then
+            node scripts/check-wallpapers.mjs
+          fi
+
+      - name: Dependency audit (advisory)
+        continue-on-error: true
+        run: pnpm audit --prod --audit-level=high

@@ -11,6 +11,7 @@ type RequestLike = {
   url?: string;
   headers: Record<string, string | string[] | undefined>;
   socket?: { remoteAddress?: string };
+  destroy?(): void;
   on(event: string, handler: (...args: unknown[]) => void): void;
 };
 type Next = () => void;
@@ -28,6 +29,8 @@ const JSON_PATHS: Record<string, string> = {
   records: 'src/content/records/records.json',
   wallpapers: 'src/content/pages/wallpapers.json',
   projects: 'src/content/pages/projects.json',
+  awards: 'src/content/pages/awards.json',
+  now: 'src/content/pages/now.json',
 };
 
 function sendJson(res: ResponseLike, statusCode: number, payload: unknown) {
@@ -199,6 +202,8 @@ function bootstrap() {
       siteConfig: readJson(path.join(HOME_ROOT, JSON_PATHS.siteConfig), {}),
       wallpapers: readJson(path.join(HOME_ROOT, JSON_PATHS.wallpapers), {}),
       projects: readJson(path.join(HOME_ROOT, JSON_PATHS.projects), []),
+      awards: readJson(path.join(HOME_ROOT, JSON_PATHS.awards), { updatedAt: '', items: [] }),
+      now: readJson(path.join(HOME_ROOT, JSON_PATHS.now), { updatedAt: '', focus: [], tools: [] }),
     },
     blog: {
       posts: fs.existsSync(BLOG_ROOT) ? collectMarkdown(BLOG_ROOT, 'source/_posts') : [],
@@ -218,6 +223,100 @@ function bootstrap() {
   };
 }
 
+function assertHttpsUrl(raw: unknown, fieldLabel: string) {
+  if (typeof raw !== 'string' || !raw.trim()) throw new Error(`${fieldLabel}不能为空。`);
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    throw new Error(`${fieldLabel}不是合法的 URL。`);
+  }
+  if (parsed.protocol !== 'https:') throw new Error(`${fieldLabel}仅允许使用 https:// 协议。`);
+}
+
+function assertPositiveInt(raw: unknown, fieldLabel: string) {
+  if (typeof raw !== 'number' || !Number.isInteger(raw) || raw <= 0) {
+    throw new Error(`${fieldLabel}必须是正整数。`);
+  }
+}
+
+function validateAwardsJson(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('荣誉奖项数据必须是 JSON 对象。');
+  }
+  const obj = value as AnyRecord;
+  if (typeof obj.updatedAt !== 'string') throw new Error('awards.json 缺少 updatedAt 字符串。');
+  if (!Array.isArray(obj.items)) throw new Error('awards.json 需要 items 数组。');
+  const seenIds = new Set<string>();
+  for (const [idx, rawItem] of obj.items.entries()) {
+    if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
+      throw new Error(`第 ${idx + 1} 项奖项格式无效。`);
+    }
+    const item = rawItem as AnyRecord;
+    const id = String(item.id || '').trim();
+    const title = String(item.title || '').trim();
+    if (!id) throw new Error(`第 ${idx + 1} 项奖项缺少 id。`);
+    if (seenIds.has(id)) throw new Error(`存在重复的奖项 id：${id}`);
+    seenIds.add(id);
+    if (!title) throw new Error(`奖项 ${id} 缺少标题。`);
+    if (typeof item.year !== 'number' || !Number.isInteger(item.year) || item.year < 1900 || item.year > 2100) {
+      throw new Error(`奖项 ${id} 的年份无效。`);
+    }
+    if (typeof item.level !== 'string' || !item.level.trim()) throw new Error(`奖项 ${id} 缺少 level。`);
+    if (typeof item.levelLabel !== 'string' || !item.levelLabel.trim()) throw new Error(`奖项 ${id} 缺少等级名称。`);
+    if (typeof item.featured !== 'boolean') throw new Error(`奖项 ${id} 的 featured 必须是布尔值。`);
+    if (!Array.isArray(item.certificates)) throw new Error(`奖项 ${id} 的 certificates 必须是数组。`);
+    for (const [certIdx, rawCert] of item.certificates.entries()) {
+      if (!rawCert || typeof rawCert !== 'object' || Array.isArray(rawCert)) {
+        throw new Error(`奖项 ${id} 的第 ${certIdx + 1} 张证书格式无效。`);
+      }
+      const cert = rawCert as AnyRecord;
+      if (!String(cert.label || '').trim()) throw new Error(`奖项 ${id} 的第 ${certIdx + 1} 张证书缺少名称。`);
+      if (!String(cert.alt || '').trim()) throw new Error(`奖项 ${id} 的第 ${certIdx + 1} 张证书缺少 alt 描述。`);
+      assertHttpsUrl(cert.thumb, `奖项 ${id} 证书 ${certIdx + 1} 缩略图`);
+      assertHttpsUrl(cert.full, `奖项 ${id} 证书 ${certIdx + 1} 原图`);
+      assertPositiveInt(cert.width, `奖项 ${id} 证书 ${certIdx + 1} 宽度`);
+      assertPositiveInt(cert.height, `奖项 ${id} 证书 ${certIdx + 1} 高度`);
+    }
+  }
+}
+
+function validateNowJson(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('近况数据必须是 JSON 对象。');
+  }
+  const obj = value as AnyRecord;
+  if (typeof obj.updatedAt !== 'string') throw new Error('now.json 缺少 updatedAt 字符串。');
+  if (!Array.isArray(obj.focus)) throw new Error('now.json 需要 focus 数组。');
+  for (const [idx, rawItem] of obj.focus.entries()) {
+    if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
+      throw new Error(`第 ${idx + 1} 项专注内容格式无效。`);
+    }
+    const item = rawItem as AnyRecord;
+    if (!String(item.title || '').trim()) throw new Error(`第 ${idx + 1} 项专注内容缺少标题。`);
+    if (typeof item.detail !== 'string') throw new Error(`第 ${idx + 1} 项专注内容 detail 必须是文本。`);
+  }
+  if (!Array.isArray(obj.tools)) throw new Error('now.json 需要 tools 数组。');
+  for (const [gIdx, rawGroup] of obj.tools.entries()) {
+    if (!rawGroup || typeof rawGroup !== 'object' || Array.isArray(rawGroup)) {
+      throw new Error(`第 ${gIdx + 1} 个工具分组格式无效。`);
+    }
+    const group = rawGroup as AnyRecord;
+    if (!String(group.category || '').trim()) throw new Error(`第 ${gIdx + 1} 个工具分组缺少名称。`);
+    if (!Array.isArray(group.items)) throw new Error(`工具分组 ${String(group.category)} 缺少 items 数组。`);
+    for (const [tIdx, rawTool] of group.items.entries()) {
+      if (!rawTool || typeof rawTool !== 'object' || Array.isArray(rawTool)) {
+        throw new Error(`工具分组 ${String(group.category)} 第 ${tIdx + 1} 项格式无效。`);
+      }
+      const tool = rawTool as AnyRecord;
+      if (!String(tool.name || '').trim()) throw new Error(`工具分组 ${String(group.category)} 第 ${tIdx + 1} 项缺少名称。`);
+      if (tool.url !== undefined && tool.url !== '') {
+        assertHttpsUrl(tool.url, `工具 ${String(tool.name)} 链接`);
+      }
+    }
+  }
+}
+
 function validatePayload(payload: AnyRecord) {
   const extension = path.extname(String(payload.path));
   const kind = extension === '.json' ? 'json' : extension === '.md' ? 'markdown' : 'yaml';
@@ -225,10 +324,15 @@ function validatePayload(payload: AnyRecord) {
   if (kind === 'json') {
     if (!payload.content || typeof payload.content !== 'string') throw new Error('JSON 内容不能为空。');
     const value = JSON.parse(payload.content);
-    if (String(payload.path).endsWith('site.config.json')) {
+    const targetPath = String(payload.path);
+    if (targetPath.endsWith('site.config.json')) {
       if (!value || typeof value !== 'object' || !value.author?.name) throw new Error('站点配置需要填写 author.name。');
-    } else if (String(payload.path).endsWith('wallpapers.json')) {
+    } else if (targetPath.endsWith('wallpapers.json')) {
       if (!value || !Array.isArray(value.items)) throw new Error('番剧墙配置需要 items 数组。');
+    } else if (targetPath.endsWith('awards.json')) {
+      validateAwardsJson(value);
+    } else if (targetPath.endsWith('now.json')) {
+      validateNowJson(value);
     } else if (!Array.isArray(value)) throw new Error('该数据文件必须是 JSON 数组。');
   }
   if (kind === 'yaml') {
@@ -245,16 +349,27 @@ async function readRequestBody(req: RequestLike): Promise<AnyRecord> {
   return await new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let length = 0;
+    let settled = false;
+    const fail = (error: Error) => {
+      if (settled) return;
+      settled = true;
+      chunks.length = 0;
+      reject(error);
+    };
     req.on('data', (rawChunk: unknown) => {
+      if (settled) return;
       const chunk = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(String(rawChunk));
       length += chunk.length;
       if (length > MAX_BODY_BYTES) {
-        reject(new Error('请求超过 12MB 限制。'));
+        req.destroy?.();
+        fail(new Error('请求超过 12MB 限制。'));
         return;
       }
       chunks.push(chunk);
     });
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       try {
         const raw = Buffer.concat(chunks).toString('utf8');
         resolve(raw ? JSON.parse(raw) as AnyRecord : {});
@@ -262,7 +377,9 @@ async function readRequestBody(req: RequestLike): Promise<AnyRecord> {
         reject(new Error(`请求 JSON 无效：${String(error)}`));
       }
     });
-    req.on('error', reject);
+    req.on('error', (error: unknown) => {
+      fail(error instanceof Error ? error : new Error(String(error)));
+    });
   });
 }
 
@@ -382,26 +499,71 @@ async function previewStatus(url: string) {
   }
 }
 
+function isValidCsrfToken(headerValue: string | string[] | undefined, expected: string): boolean {
+  const provided = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+  if (!provided || typeof provided !== 'string') return false;
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function isJsonContentType(headerValue: string | string[] | undefined): boolean {
+  const raw = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+  if (!raw || typeof raw !== 'string') return false;
+  return raw.split(';')[0].trim().toLowerCase() === 'application/json';
+}
+
 export function createAdminApiMiddleware() {
   let building = false;
+  const csrfToken = crypto.randomBytes(32).toString('hex');
   return async (req: RequestLike, res: ResponseLike, next: Next) => {
     const requestUrl = new URL(req.url || '/', 'http://127.0.0.1');
     if (!requestUrl.pathname.startsWith('/admin/api/')) return next();
 
     try {
-      const host = new URL(`http://${req.headers.host || 'invalid'}`);
+      let host: URL;
+      try {
+        const rawHost = String(req.headers.host || '').trim();
+        if (!rawHost) throw new Error('missing host');
+        host = new URL(`http://${rawHost}`);
+      } catch {
+        return sendJson(res, 403, { success: false, error: '非法的 Host 请求头。' });
+      }
       const address = req.socket?.remoteAddress;
       if (!['localhost', '127.0.0.1', '[::1]'].includes(host.hostname) || (address && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address))) {
         return sendJson(res, 403, { success: false, error: '后台接口仅允许本机访问。' });
       }
-      if (req.headers.origin && new URL(String(req.headers.origin)).host !== host.host) {
-        return sendJson(res, 403, { success: false, error: '拒绝跨站后台请求。' });
+      if (req.headers.origin !== undefined) {
+        const rawOrigin = String(req.headers.origin).trim();
+        if (!rawOrigin || rawOrigin === 'null') {
+          return sendJson(res, 403, { success: false, error: '拒绝无效或跨站 Origin。' });
+        }
+        let originUrl: URL;
+        try {
+          originUrl = new URL(rawOrigin);
+        } catch {
+          return sendJson(res, 403, { success: false, error: '拒绝非法 Origin 请求头。' });
+        }
+        if (originUrl.host !== host.host || (originUrl.protocol !== 'http:' && originUrl.protocol !== 'https:')) {
+          return sendJson(res, 403, { success: false, error: '拒绝跨站后台请求。' });
+        }
+      }
+      if (req.method === 'POST') {
+        if (!isValidCsrfToken(req.headers['x-admin-token'], csrfToken)) {
+          return sendJson(res, 403, { success: false, error: '缺少或无效的后台安全令牌，请刷新页面后重试。' });
+        }
+        if (!isJsonContentType(req.headers['content-type'])) {
+          return sendJson(res, 415, { success: false, error: '请求体必须使用 application/json。' });
+        }
       }
       if (req.method === 'POST' && building) return sendJson(res, 409, { success: false, error: '正在校验或发布，请完成后再保存。' });
       if (req.method === 'GET' && requestUrl.pathname === '/admin/api/bootstrap') {
-        return sendJson(res, 200, { success: true, data: bootstrap() });
+        res.setHeader('X-Admin-Token', csrfToken);
+        return sendJson(res, 200, { success: true, data: { csrfToken, ...bootstrap() } });
       }
       if (req.method === 'GET' && requestUrl.pathname === '/admin/api/workspace') {
+        res.setHeader('X-Admin-Token', csrfToken);
         return sendJson(res, 200, { success: true, data: workspaceStatus() });
       }
       if (req.method === 'GET' && requestUrl.pathname === '/admin/api/preview') {
@@ -489,10 +651,22 @@ export function createAdminApiMiddleware() {
       }
       if (req.method === 'POST' && requestUrl.pathname === '/admin/api/media/upload') {
         const body = await readRequestBody(req);
-        const blogUrl = String(process.env.XINGRANYA_BLOG_PREVIEW_URL || 'http://127.0.0.1:4000');
+        const rawBlogUrl = String(process.env.XINGRANYA_BLOG_PREVIEW_URL || 'http://127.0.0.1:4000');
+        let blogTarget: URL;
+        try {
+          blogTarget = new URL(rawBlogUrl);
+        } catch {
+          throw new Error('博客上传服务地址配置无效。');
+        }
+        if (
+          (blogTarget.protocol !== 'http:' && blogTarget.protocol !== 'https:') ||
+          !['127.0.0.1', 'localhost', '[::1]'].includes(blogTarget.hostname)
+        ) {
+          return sendJson(res, 403, { success: false, error: '安全限制：博客上传服务仅允许本机环回地址。' });
+        }
         let response;
         try {
-          response = await fetch(`${blogUrl.replace(/\/$/, '')}/admin/api/tucang/upload`, {
+          response = await fetch(`${blogTarget.origin}/admin/api/tucang/upload`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),

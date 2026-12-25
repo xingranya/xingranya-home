@@ -148,7 +148,7 @@ node scripts/check-wallpapers.mjs
 
 ## 中文字体
 
-正文与界面使用 MiSans，标题使用 Noto Serif SC，首页和关于页的短引用使用 Ma Shan Zheng 楷书。新增中文字体自托管于 `public/fonts/chinese/`，按 `unicode-range` 分片按需加载，使用 `font-display: swap`；来源与 OFL 许可随字体保留。
+正文与界面使用系统无衬线字体栈（`-apple-system` / `PingFang SC` / `Hiragino Sans GB` / `Noto Sans SC` / `Microsoft YaHei` / `Segoe UI`），零首屏外链阻塞。标题使用自托管 `Noto Serif SC`（`public/fonts/chinese/serif-fonts.css`，异步挂载），关于页短引用使用自托管 `Ma Shan Zheng`（`public/fonts/chinese/quote-fonts.css`，按需加载）。分片字体位于 `public/fonts/chinese/`，按 `unicode-range` 按需下载并使用 `font-display: swap`，来源与 OFL 许可随字体保留。
 
 ## 本地管理后台
 
@@ -174,7 +174,10 @@ pnpm admin
 |------|------|
 | `pnpm generate:content-index` | 重新生成正文元数据索引与 loaders |
 | `pnpm generate:sitemap` | 生成 sitemap.xml |
-| `pnpm generate:rss` | 生成 feed.xml / rss.xml |
+| `pnpm generate:rss` | 生成带 `feed.xsl` 美化样式的 `feed.xml` / `rss.xml` |
+| `node scripts/generate-og.mjs` | 生成 `public/og/*.png` 静态分享图（缺 Python/Pillow/中文字体自动跳过） |
+| `pnpm sync:shared` | 校验并同步双站单源奖项、友链与精选项目（加 `-- --apply` 写入） |
+| `node scripts/check-wallpapers.mjs` | 构建后核对番剧墙快照完整性与生产路由 |
 | `pnpm detect:friends` | 探测友链可达性 |
 | `pnpm lint` | ESLint |
 | `pnpm format` | Prettier 格式化 |

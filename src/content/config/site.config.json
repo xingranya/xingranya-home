@@ -13,11 +13,6 @@
     "Vue3",
     "Node.js"
   ],
-  "analytics": {
-    "gtmId": "",
-    "gaId": "",
-    "clarityId": ""
-  },
   "author": {
     "name": "星苒鸭",
     "avatar": "/avatar.webp",
@@ -52,9 +47,14 @@
         "url": "https://t.me/xingranya"
       },
       {
-        "name": "邮件",
+        "name": "Outlook 邮箱",
         "icon": "email",
         "url": "mailto:xingranya@outlook.jp"
+      },
+      {
+        "name": "Gmail 邮箱",
+        "icon": "email",
+        "url": "mailto:xingranya666@gmail.com"
       },
       {
         "name": "微信",
@@ -86,14 +86,6 @@
       "showMetrics": true,
       "showSocials": true,
       "onlineStatus": "online"
-    },
-    "sections": {
-      "postsLimit": 6,
-      "postsTitle": "最新文章",
-      "diariesLimit": 4,
-      "diariesTitle": "近期手记",
-      "saysLimit": 3,
-      "saysTitle": "即时动态"
     }
   },
   "about": {
@@ -224,10 +216,6 @@
     "designTitle": "关于本站",
     "designPhilosophy": "主站用来放下手记、动态和朋友。技术长文放在 blog.xran.uk，两边分开，互不打扰。"
   },
-  "postsPage": {
-    "title": "深度文稿",
-    "subtitle": "探索技术本质，记录思考与实践的轨迹。"
-  },
   "diariesPage": {
     "title": "散落的日常与手记",
     "subtitle": "捕捉那些代码之外的日暮微风、深夜随笔与生活切片。"
@@ -250,7 +238,7 @@
       "name": "星苒鸭",
       "desc": "星苒鸭的个人主页。计算机科学与技术本科生，全栈开发爱好者。",
       "url": "https://xran.uk",
-      "avatar": "/avatar.webp"
+      "avatar": "https://xran.uk/avatar.webp"
     }
   },
   "header": {
@@ -282,6 +270,13 @@
         "label": "手记",
         "href": "/diaries",
         "icon": "Feather",
+        "enabled": true
+      },
+      {
+        "id": "nav-now",
+        "label": "近况",
+        "href": "/now",
+        "icon": "Sparkles",
         "enabled": true
       },
       {

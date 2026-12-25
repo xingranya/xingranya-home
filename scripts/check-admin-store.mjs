@@ -101,13 +101,18 @@ const blogEditorMod = loadModule('src/components/admin/AdminBlogEditor.tsx', {
   react,
   'gray-matter': matter,
   'lucide-react': {},
+  '../../lib/admin-store': { getAdminPostHeaders: () => ({ 'Content-Type': 'application/json' }) },
   '../markdown/MarkdownRenderer': { MarkdownRenderer: () => null },
 }, { Date: FixedDate });
 const { AdminWorkspace } = loadModule('src/components/admin/AdminWorkspace.tsx', {
   react,
   '@radix-ui/react-dialog': {},
   'lucide-react': {},
-  '../../lib/admin-store': { AdminStore },
+  '../../lib/admin-store': {
+    AdminStore,
+    getAdminPostHeaders: () => ({ 'Content-Type': 'application/json' }),
+    setAdminCsrfToken: () => {},
+  },
   './AdminBlogEditor': blogEditorMod,
   './AdminPublishDialog': {},
 }, { Date: FixedDate });

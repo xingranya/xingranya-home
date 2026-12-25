@@ -63,7 +63,7 @@ export const NotFound: React.FC = () => {
                   <Link
                     key={d.slug}
                     href={`/diaries/${d.slug}`}
-                    className="flex items-center justify-between p-2.5 rounded-md border border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/60 dark:hover:bg-slate-850/60 transition-colors group"
+                    className="flex items-center justify-between p-2.5 rounded-md border border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/60 dark:hover:bg-slate-800/60 transition-colors group"
                   >
                     <span className="font-serif text-xs text-slate-800 dark:text-slate-200 group-hover:text-sakura-600 dark:group-hover:text-sakura-400 truncate pr-2">
                       {d.title}

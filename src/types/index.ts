@@ -150,6 +150,29 @@ export interface GitHubActivityData {
   recentPullRequests: GitHubPullRequestItem[];
 }
 
+export interface NowFocusItem {
+  title: string;
+  detail: string;
+}
+
+export interface NowToolItem {
+  name: string;
+  desc?: string;
+  url?: string;
+}
+
+export interface NowToolGroup {
+  category: string;
+  items: NowToolItem[];
+}
+
+export interface NowData {
+  updatedAt: string;
+  intro?: string;
+  focus: NowFocusItem[];
+  tools: NowToolGroup[];
+}
+
 export interface SiteConfig {
   title: string;
   subtitle: string;
@@ -157,11 +180,6 @@ export interface SiteConfig {
   url: string;
   favicon?: string;
   keywords?: string[];
-  analytics?: {
-    gtmId?: string;
-    gaId?: string;
-    clarityId?: string;
-  };
   author: {
     name: string;
     avatar: string;
@@ -181,14 +199,6 @@ export interface SiteConfig {
       showMetrics?: boolean;
       showSocials?: boolean;
       onlineStatus?: 'online' | 'busy' | 'away' | 'offline';
-    };
-    sections?: {
-      postsLimit?: number;
-      postsTitle?: string;
-      diariesLimit?: number;
-      diariesTitle?: string;
-      saysLimit?: number;
-      saysTitle?: string;
     };
   };
   about?: {
@@ -211,10 +221,6 @@ export interface SiteConfig {
     content: string;
     linkText?: string;
     linkUrl?: string;
-  };
-  postsPage?: {
-    title?: string;
-    subtitle?: string;
   };
   diariesPage?: {
     title?: string;

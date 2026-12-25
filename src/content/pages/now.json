@@ -1,0 +1,49 @@
+{
+  "updatedAt": "2026-12-25",
+  "intro": "记录近期专注的事情，以及日常开发常用的工具与环境。",
+  "focus": [
+    {
+      "title": "全栈工程实践",
+      "detail": "持续围绕 Java / Spring Boot、Vue 3、React 与 Node.js 打磨前后端项目与服务部署。"
+    },
+    {
+      "title": "AI 开发工作流",
+      "detail": "探索命令行与桌面端 AI 协作流程，关注本地优先、可控透明与自动化效率工具。"
+    },
+    {
+      "title": "维护双站内容",
+      "detail": "主站 xran.uk 收纳近况、手记、动态与朋友，技术长文沉淀在 blog.xran.uk。"
+    },
+    {
+      "title": "开源项目与修复",
+      "detail": "按需迭代个人仓库，也在常用开源工具里提交缺陷修复与体验改进。"
+    }
+  ],
+  "tools": [
+    {
+      "category": "主力技术栈",
+      "items": [
+        { "name": "Java / Spring Boot", "desc": "后端服务与接口开发" },
+        { "name": "Vue 3 / React", "desc": "前端界面与交互实现" },
+        { "name": "Node.js / TypeScript", "desc": "工程脚本与全栈工具链" },
+        { "name": "MySQL / Redis", "desc": "关系型存储与缓存会话" }
+      ]
+    },
+    {
+      "category": "系统与运维",
+      "items": [
+        { "name": "Linux", "desc": "服务器部署与日常排障" },
+        { "name": "Docker", "desc": "应用封装与容器化管理" },
+        { "name": "反向代理与内网穿透", "desc": "站点接入、证书与远程访问" }
+      ]
+    },
+    {
+      "category": "构建与协作",
+      "items": [
+        { "name": "Git / GitHub", "desc": "版本管理与开源协作" },
+        { "name": "Maven / Gradle / pnpm", "desc": "Java 与前端依赖管理" },
+        { "name": "AI 辅助开发工作流", "desc": "代码检索、重构校验与自动化文档" }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getAdminPostHeaders } from '../../lib/admin-store';
 import matter from 'gray-matter';
 import {
   AlertTriangle,
@@ -429,7 +430,7 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
         });
         const response = await fetch('/admin/api/media/upload', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAdminPostHeaders(),
           body: JSON.stringify({ filename: file.name, data: dataUrl, purpose }),
         });
         const payload = (await response.json()) as { success: boolean; data?: { url: string }; error?: string };
@@ -512,7 +513,7 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
           if (sameSlugInOtherDir) {
             const moveRes = await fetch('/admin/api/file/move', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: getAdminPostHeaders(),
               body: JSON.stringify({ path: currentPath, snapshot }),
             });
             const movePayload = (await moveRes.json()) as {
@@ -532,7 +533,7 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({
 
         const saveRes = await fetch('/admin/api/file', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAdminPostHeaders(),
           body: JSON.stringify({
             root: 'blog',
             path: nextPath,

@@ -109,28 +109,25 @@ export const HomeHero: React.FC = () => {
 
       <h1 className="w-full font-sans text-xl sm:text-2xl font-normal leading-tight text-slate-900 dark:text-slate-100 tracking-tight">
         <span className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
-          <HeroText text={greeting} delay={40} className="font-light opacity-85" />
+          <HeroText text={greeting} delay={40} className="font-light opacity-85" />{' '}
           <HeroText
             text="星苒"
             delay={160}
             className="font-bold text-sakura-700 dark:text-[var(--sakura-accent)] tracking-tight"
           />
-        </span>
-
-        <HeroSignature />
-
+        </span>{' '}
+        <HeroSignature />{' '}
         <span className="home-hero-role mt-1 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-lg sm:text-xl italic">
-          <HeroText text="I build" delay={100} className="font-light opacity-80" />
+          <HeroText text="I build" delay={100} className="font-light opacity-80" />{' '}
           <HeroText
             text={highlightRole}
             delay={180}
             className="font-semibold text-sakura-700 dark:text-[var(--sakura-accent)]"
           />
-        </span>
-
+        </span>{' '}
         {skillsPills && (
           <span className="home-hero-soft-reveal home-hero-skills mt-2 sm:mt-2.5 flex items-center justify-center gap-1.5 flex-wrap">
-            <span className="font-light text-slate-600 dark:text-slate-300 text-sm">with</span>
+            <span className="font-light text-slate-600 dark:text-slate-300 text-sm">with</span>{' '}
             <code className="inline-flex items-center font-sans text-xs font-medium tracking-normal px-2.5 py-0.5 rounded-md text-sakura-800 dark:text-sakura-200 border border-sakura-200/60 dark:border-sakura-400/35 bg-sakura-50/50 dark:bg-[var(--sakura-wash)]">
               {skillsPills}
               <span className="home-skill-caret" aria-hidden="true" />

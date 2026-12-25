@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle, CheckCircle2, GitBranch, Loader2, Rocket, X } from 'lucide-react';
-import { AdminStore } from '../../lib/admin-store';
+import { AdminStore, getAdminPostHeaders, setAdminCsrfToken } from '../../lib/admin-store';
 
 export type PublishScope = 'blog' | 'home' | 'both';
 
@@ -67,7 +67,11 @@ export const AdminPublishDialog: React.FC<AdminPublishDialogProps> = ({
     setErrorText('');
     let active = true;
     void fetch('/admin/api/workspace')
-      .then((res) => res.json())
+      .then((res) => {
+        const token = res.headers.get('X-Admin-Token');
+        if (token) setAdminCsrfToken(token);
+        return res.json();
+      })
       .then((payload: { success?: boolean; data?: WorkspaceSummary }) => {
         if (!active || !payload.success || !payload.data) return;
         setWorkspace(payload.data);
@@ -94,7 +98,7 @@ export const AdminPublishDialog: React.FC<AdminPublishDialogProps> = ({
       await AdminStore.flushServerSaves();
       const response = await fetch(checkOnly ? '/admin/api/check' : '/admin/api/publish', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminPostHeaders(),
         body: JSON.stringify({ message: message.trim(), scope }),
       });
       const payload = (await response.json()) as { success: boolean; data?: PublishResult; error?: string };

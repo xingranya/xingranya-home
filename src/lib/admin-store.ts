@@ -218,6 +218,21 @@ const pendingSourceDrafts = safeLoad<Record<string, { value: string; snapshot: s
 const failedSaves = new Map(Object.entries(pendingSourceDrafts).map(([key, draft]) => [key, draft.value]));
 let serverSync = { ready: false, pending: 0, error: '', savedAt: 0 };
 let hydrationPromise: Promise<boolean> | null = null;
+let adminCsrfToken = '';
+
+export function setAdminCsrfToken(token: string) {
+  if (token) adminCsrfToken = token;
+}
+
+export function getAdminCsrfToken(): string {
+  return adminCsrfToken;
+}
+
+export function getAdminPostHeaders(): Record<string, string> {
+  return adminCsrfToken
+    ? { 'Content-Type': 'application/json', 'X-Admin-Token': adminCsrfToken }
+    : { 'Content-Type': 'application/json' };
+}
 
 function isAdminClient() {
   return (
@@ -242,7 +257,7 @@ async function queueServerSave<T>(key: string, value: T) {
       if (!serverSync.ready) throw new Error('尚未读取源文件，请重新打开后台后保存。');
       const response = await fetch('/admin/api/store', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminPostHeaders(),
         body: JSON.stringify({ key: serverKey, value: JSON.parse(serialized), snapshot: serverSnapshots[serverKey] }),
       });
       const payload = await response.json() as { success?: boolean; error?: string; data?: { snapshot: string | null } };
@@ -412,8 +427,11 @@ export const AdminStore = {
         if (!response.ok) throw new Error(`后台数据读取失败（${response.status}）`);
         const payload = (await response.json()) as {
           success?: boolean;
-          data?: { home?: AnyRecord; storeSnapshots?: Record<string, string | null> };
+          data?: { csrfToken?: string; home?: AnyRecord; storeSnapshots?: Record<string, string | null> };
         };
+        const tokenFromHeader = response.headers?.get?.('X-Admin-Token') || '';
+        const token = payload.data?.csrfToken || tokenFromHeader;
+        if (token) setAdminCsrfToken(token);
         const home = payload.data?.home;
         if (!payload.success || !home) throw new Error('后台数据结构无效。');
         Object.assign(serverSnapshots, payload.data?.storeSnapshots);

@@ -181,7 +181,7 @@ export const NavHoverPopover: React.FC<NavHoverPopoverProps> = ({
                             {diary.title}
                           </span>
                         </div>
-                        <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-800 text-slate-400 shrink-0">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-800 text-slate-400 shrink-0">
                           手记随笔
                         </span>
                       </Link>

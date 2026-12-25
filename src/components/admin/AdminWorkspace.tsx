@@ -18,7 +18,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { AdminStore } from '../../lib/admin-store';
+import { AdminStore, getAdminPostHeaders, setAdminCsrfToken } from '../../lib/admin-store';
 import { AdminBlogEditor, type BlogArticleItem } from './AdminBlogEditor';
 import type { PublishResult, PublishScope } from './AdminPublishDialog';
 
@@ -46,12 +46,14 @@ const DATA_TARGETS = {
 
 async function api<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, options);
+  const token = response.headers.get('X-Admin-Token');
+  if (token) setAdminCsrfToken(token);
   const payload = (await response.json()) as { success: boolean; data: T; error?: string };
   if (!response.ok || !payload.success) throw new Error(payload.error || `请求失败（${response.status}）`);
   return payload.data;
 }
 const post = <T,>(url: string, body: unknown) =>
-  api<T>(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  api<T>(url, { method: 'POST', headers: getAdminPostHeaders(), body: JSON.stringify(body) });
 
 interface AdminWorkspaceProps {
   mode: WorkspaceMode;

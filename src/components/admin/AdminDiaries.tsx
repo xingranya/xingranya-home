@@ -223,7 +223,7 @@ export const AdminDiaries: React.FC<AdminDiariesProps> = ({ onOpenEditor }) => {
               return (
                 <div
                   key={diary.slug}
-                  className={`p-4 sm:p-5 hover:bg-slate-50/70 dark:hover:bg-slate-850/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  className={`p-4 sm:p-5 hover:bg-slate-50/70 dark:hover:bg-slate-800/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                     isSelected ? 'bg-violet-50/40 dark:bg-violet-950/30' : ''
                   }`}
                 >

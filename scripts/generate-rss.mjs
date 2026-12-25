@@ -14,6 +14,7 @@ function getSiteInfo() {
     '星苒鸭的个人主页。计算机科学与技术本科生，全栈开发爱好者。技术长文在 blog.xran.uk。';
   let baseUrl = 'https://xran.uk';
   let authorName = '星苒鸭';
+  let authorEmail = 'xingranya@outlook.jp';
 
   if (fs.existsSync(SITE_CONFIG_PATH)) {
     try {
@@ -22,17 +23,18 @@ function getSiteInfo() {
       if (config.description) description = config.description;
       if (config.url) baseUrl = config.url.replace(/\/+$/, '');
       if (config.author?.name) authorName = config.author.name;
+      if (config.author?.email) authorEmail = config.author.email;
     } catch {
       // ignore
     }
   }
 
-  return { title, description, baseUrl, authorName };
+  return { title, description, baseUrl, authorName, authorEmail };
 }
 
 function escapeXml(unsafe) {
   if (!unsafe) return '';
-  return unsafe
+  return String(unsafe)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -40,8 +42,13 @@ function escapeXml(unsafe) {
     .replace(/'/g, '&apos;');
 }
 
+function wrapCdata(value) {
+  return `<![CDATA[${String(value ?? '').replace(/\]\]>/g, ']]]]><![CDATA[>')}]]>`;
+}
+
 function generateRss() {
-  const { title, description, baseUrl, authorName } = getSiteInfo();
+  const { title, description, baseUrl, authorName, authorEmail } = getSiteInfo();
+  const editorText = `${authorEmail} (${authorName})`;
   let buildTime = '';
   if (fs.existsSync(PUBLIC_INDEX_PATH)) {
     try {
@@ -89,25 +96,26 @@ function generateRss() {
   const now = new Date(buildTime || items[0]?.timestamp || 0).toUTCString();
 
   const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/feed.xsl"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${escapeXml(title)}</title>
-    <link>${baseUrl}/</link>
+    <link>${escapeXml(`${baseUrl}/`)}</link>
     <description>${escapeXml(description)}</description>
     <language>zh-CN</language>
     <lastBuildDate>${now}</lastBuildDate>
-    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />
-    <managingEditor>${authorName}</managingEditor>
-    <webMaster>${authorName}</webMaster>
+    <atom:link href="${escapeXml(`${baseUrl}/feed.xml`)}" rel="self" type="application/rss+xml" />
+    <managingEditor>${escapeXml(editorText)}</managingEditor>
+    <webMaster>${escapeXml(editorText)}</webMaster>
 ${items
   .map(
     (item) => `    <item>
-      <title><![CDATA[${item.title}]]></title>
-      <link>${item.link}</link>
-      <guid isPermaLink="true">${item.guid}</guid>
+      <title>${wrapCdata(item.title)}</title>
+      <link>${escapeXml(item.link)}</link>
+      <guid isPermaLink="true">${escapeXml(item.guid)}</guid>
       <pubDate>${item.pubDate}</pubDate>
-      <description><![CDATA[${item.description}]]></description>
-      <category><![CDATA[${item.category}]]></category>
+      <description>${wrapCdata(item.description)}</description>
+      <category>${wrapCdata(item.category)}</category>
     </item>`
   )
   .join('\n')}
