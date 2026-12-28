@@ -16,5 +16,14 @@
     "link": "https://www.adnaan.site/",
     "order": 2,
     "tags": []
+  },
+  {
+    "id": "fr-sevtinge",
+    "name": "绀漓の锟斤拷",
+    "desc": "你好，这里是绀漓! Hi, I'm Sevtinge. 锟斤拷烫烫烫",
+    "avatar": "https://avatars.githubusercontent.com/u/89193494?v=4",
+    "link": "https://sevtinge.com",
+    "order": 3,
+    "tags": []
   }
 ]
